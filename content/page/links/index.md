@@ -12,6 +12,10 @@ links:
     description: 逐光而上！
     website: https://upxuu.com
     image: https://upxuu.com/images/me.jpg
+  - title: 三段荒
+    description: 测试
+    website: https://sanduanhuang.dpdns.org/
+    image: https://image.sanduanhuang.dpdns.org/sanduanhuang/uploads/2/%E7%BD%91%E7%AB%99/%E7%94%A8%E6%88%B7%E5%A4%B4%E5%83%8F/sanduanhuang.jpg
 menu:
     main: 
         weight: -50

@@ -17,7 +17,7 @@ concurrency:
 env:
   HUGO_VERSION: "0.131.0"
   PAGEFIND_VERSION: "1.1.0"
-  SITE_HOST: "tinkerlog.dpdns.org"
+  SITE_HOST: "tinky.eu.cc"
   # 这个 key 就是 static/ 里那个同名 txt 文件名，仓库内公开，无需保密
   INDEXNOW_KEY_FALLBACK: "0c7e1345b5e0550696739356a8e66b7c"
 

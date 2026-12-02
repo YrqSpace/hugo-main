@@ -16,6 +16,10 @@ links:
     description: 一位QQ群友
     website: https://sanduanhuang.dpdns.org/
     image: https://image.sanduanhuang.dpdns.org/sanduanhuang/uploads/2/%E7%BD%91%E7%AB%99/%E7%94%A8%E6%88%B7%E5%A4%B4%E5%83%8F/sanduanhuang.jpg
+  - title: 林子浩的日记本
+    description: 记录普通人的普通日常。
+    website: https://lzh1.cn
+    image: https://s41.ax1x.com/2026/11/08/pnhDz0U.jpg
 menu:
     main: 
         weight: -50

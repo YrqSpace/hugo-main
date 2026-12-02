@@ -105,7 +105,7 @@ params:
 
         # Waline client configuration see: https://waline.js.org/en/reference/component.html
         waline:
-            serverURL: https://yrq1622.cc.cd
+            serverURL: https://say.tinky.eu.cc/
             lang: zh-CN
             pageview:
             emoji:

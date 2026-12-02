@@ -173,8 +173,8 @@
                 if (p.code === 'MO') return '中国澳门';
                 if (p.code === 'TW') return '中国台湾';
                 if (p.code === 'CN') {
-                    var r = clean(p.region), c = clean(p.city);
-                    return (r && c && r !== c) ? r + c : (c || r || '中国');
+                    // 只取省级，不拼城市
+                    return clean(p.region) || clean(p.city) || '中国';
                 }
                 return p.name || '世界(?';
             }
@@ -186,9 +186,9 @@
                         .then(function (d) {
                             if (d.error || !d.ip) throw 0;
                             var c = (d.country || '').toLowerCase();
-                            if (c === 'hong kong' || c === 'hong kong sar') return { code: 'HK', name: d.country };
-                            if (c === 'macao' || c === 'macau') return { code: 'MO', name: d.country };
-                            if (c === 'taiwan') return { code: 'TW', name: d.country };
+                            if (c === 'hong kong' || c === 'hong kong sar') return norm({ code: 'HK' });
+                            if (c === 'macao' || c === 'macau') return norm({ code: 'MO' });
+                            if (c === 'taiwan') return norm({ code: 'TW' });
 
                             var map = {
                                 'Beijing':'北京','Shanghai':'上海','Tianjin':'天津','Chongqing':'重庆',
@@ -201,12 +201,12 @@
                                 'Xinjiang':'新疆','Tibet':'西藏','Inner Mongolia':'内蒙古',
                                 'Quanjiang':'泉江','Ji an':'吉安','Ganzhou':'赣州','Nanchang':'南昌'
                             };
-                            return {
+                            return norm({
                                 code: c === 'china' ? 'CN' : (d.country_code || ''),
                                 name: d.country,
                                 region: map[d.region] || d.region || '',
                                 city: map[d.city] || d.city || ''
-                            };
+                            });
                         });
                 },
                 function () {

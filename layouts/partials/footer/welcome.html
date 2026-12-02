@@ -1,7 +1,7 @@
 {{- /*
   右下角欢迎通知（适配 hugo-theme-stack，自动适配明/暗色）
-  - 自动识别访客浏览器并填入问候语
-  - “点这里去 GitHub 订阅” 链接地址在下方 $subscribeURL 处修改
+  - 根据 IP 识别访客归属地并填入问候语
+  - "点这里去 GitHub 订阅" 链接地址在下方 $subscribeURL 处修改
   - 首次访问弹出；同标签页刷新不再弹；关掉标签页再打开会重新弹（sessionStorage）
 */ -}}
 {{- $subscribeURL := "https://github.com/YrqSpace/YrqSpace.github.io/issues/1" -}}
@@ -181,11 +181,32 @@
 
             var apis = [
                 function () {
-                    return fetch('https://ipwho.is/?lang=zh-CN')
+                    return fetch('https://api.ipapi.is/')
                         .then(function (r) { return r.json(); })
                         .then(function (d) {
-                            if (d.success === false) throw 0;
-                            return norm({ code: d.country_code, name: d.country, region: d.region, city: d.city });
+                            if (d.error || !d.ip) throw 0;
+                            var c = (d.country || '').toLowerCase();
+                            if (c === 'hong kong' || c === 'hong kong sar') return { code: 'HK', name: d.country };
+                            if (c === 'macao' || c === 'macau') return { code: 'MO', name: d.country };
+                            if (c === 'taiwan') return { code: 'TW', name: d.country };
+
+                            var map = {
+                                'Beijing':'北京','Shanghai':'上海','Tianjin':'天津','Chongqing':'重庆',
+                                'Jiangxi':'江西','Guangdong':'广东','Zhejiang':'浙江','Jiangsu':'江苏',
+                                'Fujian':'福建','Sichuan':'四川','Shandong':'山东','Henan':'河南',
+                                'Hubei':'湖北','Hunan':'湖南','Hebei':'河北','Shaanxi':'陕西',
+                                'Anhui':'安徽','Liaoning':'辽宁','Guangxi':'广西','Yunnan':'云南',
+                                'Guizhou':'贵州','Shanxi':'山西','Jilin':'吉林','Heilongjiang':'黑龙江',
+                                'Hainan':'海南','Gansu':'甘肃','Qinghai':'青海','Ningxia':'宁夏',
+                                'Xinjiang':'新疆','Tibet':'西藏','Inner Mongolia':'内蒙古',
+                                'Quanjiang':'泉江','Ji an':'吉安','Ganzhou':'赣州','Nanchang':'南昌'
+                            };
+                            return {
+                                code: c === 'china' ? 'CN' : (d.country_code || ''),
+                                name: d.country,
+                                region: map[d.region] || d.region || '',
+                                city: map[d.city] || d.city || ''
+                            };
                         });
                 },
                 function () {
@@ -200,7 +221,7 @@
 
             var i = 0;
             function next() {
-                if (i >= apis.length) return; // 两个接口都失败：保留默认的 "远方"
+                if (i >= apis.length) return; // 所有接口都失败：保留默认的 "远方"
                 apis[i++]().then(save).catch(next);
             }
             next();
@@ -272,4 +293,3 @@
         }
     })();
 </script>
-

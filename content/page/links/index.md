@@ -31,9 +31,9 @@ comments: false
 <div class="fl-card">
   <div class="fl-hd"><i></i><h3>本站信息</h3><span>Copy &amp; paste</span></div>
   <div class="fl-info" id="fl-info">
-    <div class="fl-row"><span class="k">站点名称</span><span class="v">爱玩win11的me</span><button class="fl-cp" type="button">复制</button></div>
+    <div class="fl-row"><span class="k">站点名称</span><span class="v">tinkerlog</span><button class="fl-cp" type="button">复制</button></div>
     <div class="fl-row"><span class="k">站点域名</span><span class="v">https://yrqspace.github.io</span><button class="fl-cp" type="button">复制</button></div>
-    <div class="fl-row"><span class="k">头像</span><span class="v">https://yrqspace.github.io/favicon.ico</span><button class="fl-cp" type="button">复制</button></div>
+    <div class="fl-row"><span class="k">头像</span><span class="v">https://avatars.githubusercontent.com/u/260002524</span><button class="fl-cp" type="button">复制</button></div>
     <div class="fl-row"><span class="k">站点简介</span><span class="v">一个人的自留地</span><button class="fl-cp" type="button">复制</button></div>
   </div>
   <p style="margin:1.1rem 0 0;font-size:1.3rem;line-height:1.7;color:var(--card-text-color-secondary);">先把本站信息加到你的友链页，再来提交申请。机器人会自动初审，结果回复在你提交的 Issue 里。</p>

@@ -70,7 +70,7 @@ params:
             default: 根据 CC BY-NC-SA 4.0 协议许可
     comments:
         enabled: true
-        provider: waline
+        provider: giscus
 
         disqusjs:
             shortname:

@@ -116,7 +116,7 @@ params:
                 - email
                 - url
             locale:
-                admin: Admin
+                admin: Tinklog
                 placeholder:
 
         twikoo:

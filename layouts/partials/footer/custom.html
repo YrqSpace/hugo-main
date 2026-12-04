@@ -896,6 +896,7 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
 (function () {
   var LOGIN_URL  = 'https://say.tinky.eu.cc/ui/login';
   var IFRAME_URL = 'https://say.tinky.eu.cc/ui/whoami';
+  var FIXED_AVATAR = 'https://github.com/YrqSpace.png';
 
   var box   = document.getElementById('tink-waline-box');
   var avatar= document.getElementById('tink-waline-avatar');
@@ -925,9 +926,21 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
       'font-family=%27sans-serif%27 fill=%27%23fff%27%3E' + encodeURIComponent(ch) + '%3C/text%3E%3C/svg%3E';
   }
 
+  function pickAvatar(u) {
+    var a = (u && u.avatarUrl) ? String(u.avatarUrl) : '';
+    /* 镜像站的地址国内基本加载不出来，一律不用，直接换固定头像 */
+    if (/gravatar|libravatar|geekzu|loli\.net/i.test(a)) a = '';
+    return a || FIXED_AVATAR;
+  }
+
+  avatar.addEventListener('error', function () {
+    var t = name.textContent;
+    avatar.src = letterAvatar(t && t !== '登录' ? t : '?');
+  });
+
   function render(user) {
     if (user && user.display_name) {
-      avatar.src = user.avatarUrl || letterAvatar(user.display_name);
+      avatar.src = pickAvatar(user);
       name.textContent = user.display_name;
       quit.hidden = false;
       box.dataset.state = 'in';
@@ -976,3 +989,4 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   }, 5000);
 })();
 </script>
+

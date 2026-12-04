@@ -898,6 +898,7 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
 (function () {
   var LOGIN_URL  = 'https://say.tinky.eu.cc/ui/login';
   var IFRAME_URL = 'https://say.tinky.eu.cc/ui/whoami';
+  var AVATAR_CDN = 'https://sdn.geekzu.org/avatar/';
 
   var box   = document.getElementById('tink-waline-box');
   var avatar= document.getElementById('tink-waline-avatar');
@@ -919,10 +920,18 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   }
   place();
 
+  function letterAvatar(text) {
+    var ch = (text || '?').trim().charAt(0) || '?';
+    return 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2764%27 height=%2764%27%3E' +
+      '%3Crect width=%2764%27 height=%2764%27 rx=%2732%27 fill=%27%2327ae60%27/%3E' +
+      '%3Ctext x=%2732%27 y=%2743%27 text-anchor=%27middle%27 font-size=%2730%27 ' +
+      'font-family=%27sans-serif%27 fill=%27%23fff%27%3E' + encodeURIComponent(ch) + '%3C/text%3E%3C/svg%3E';
+  }
+
   function avatarURL(u) {
-    if (u.avatar && /^https?:/i.test(u.avatar)) return u.avatar;
-    if (u.mailMd5) return 'https://gravatar.loli.net/avatar/' + u.mailMd5 + '?s=64&d=identicon';
-    return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="44" height="44"%3E%3Ccircle cx="22" cy="22" r="22" fill="%23b8bcc4"/%3E%3C/svg%3E';
+    if (u.avatar && /^(https?:|data:|\/)/i.test(u.avatar)) return u.avatar;
+    if (u.mailMd5) return AVATAR_CDN + u.mailMd5 + '?s=64&d=identicon';
+    return letterAvatar(u.display_name || u.email);
   }
 
   function render(user) {

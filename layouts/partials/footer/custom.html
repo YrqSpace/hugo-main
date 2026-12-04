@@ -446,7 +446,6 @@ function closeCookieModal() {
 
 
 
-
 <script>
 /* 「详情」按钮：展开 / 收起完整 Cookie 条款 */
 (function () {
@@ -491,7 +490,6 @@ if (!window.__pjaxPagefindFix) {
     }, true);
 }
 </script>
-
 
 
 <style>
@@ -898,7 +896,6 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
 (function () {
   var LOGIN_URL  = 'https://say.tinky.eu.cc/ui/login';
   var IFRAME_URL = 'https://say.tinky.eu.cc/ui/whoami';
-  var AVATAR_CDN = 'https://sdn.geekzu.org/avatar/';
 
   var box   = document.getElementById('tink-waline-box');
   var avatar= document.getElementById('tink-waline-avatar');
@@ -923,21 +920,15 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   function letterAvatar(text) {
     var ch = (text || '?').trim().charAt(0) || '?';
     return 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2764%27 height=%2764%27%3E' +
-      '%3Crect width=%2764%27 height=%2764%27 rx=%2732%27 fill=%27%2327ae60%27/%3E' +
+      '%3Crect width=%2764%27 height=%2764%27 rx=%2732%27 fill=%27%232c3e50%27/%3E' +
       '%3Ctext x=%2732%27 y=%2743%27 text-anchor=%27middle%27 font-size=%2730%27 ' +
       'font-family=%27sans-serif%27 fill=%27%23fff%27%3E' + encodeURIComponent(ch) + '%3C/text%3E%3C/svg%3E';
   }
 
-  function avatarURL(u) {
-    if (u.avatar && /^(https?:|data:|\/)/i.test(u.avatar)) return u.avatar;
-    if (u.mailMd5) return AVATAR_CDN + u.mailMd5 + '?s=64&d=identicon';
-    return letterAvatar(u.display_name || u.email);
-  }
-
   function render(user) {
-    if (user && (user.display_name || user.email)) {
-      avatar.src = avatarURL(user);
-      name.textContent = user.display_name || user.email;
+    if (user && user.display_name) {
+      avatar.src = user.avatarUrl || letterAvatar(user.display_name);
+      name.textContent = user.display_name;
       quit.hidden = false;
       box.dataset.state = 'in';
     } else {
@@ -985,4 +976,3 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   }, 5000);
 })();
 </script>
-

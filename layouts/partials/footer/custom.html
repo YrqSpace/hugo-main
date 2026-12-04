@@ -839,3 +839,141 @@ if (!window.__pjaxPagefindFix) {
 window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelPermalink }}"{{ end }}];
 </script>
 <script src="{{ "js/context-menu.js" | relURL }}" defer></script>
+
+<!-- Waline 登录状态 · 自动插到左下角深浅色开关下面 -->
+<div id="tink-waline-box" class="tink-waline-box" hidden>
+  <img id="tink-waline-avatar" class="tink-waline-avatar" alt="">
+  <span id="tink-waline-name">登录</span>
+  <span id="tink-waline-logout" class="tink-waline-logout" title="退出登录" hidden>×</span>
+</div>
+<iframe id="tink-waline-iframe" src="https://say.tinky.eu.cc/ui/whoami" title="waline-whoami" hidden></iframe>
+
+<style>
+  .tink-waline-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--card-background);
+    color: var(--card-text-color-main);
+    box-shadow: var(--shadow-l1);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    max-width: 100%;
+  }
+  .tink-waline-box:hover { opacity: .85; }
+  .tink-waline-box.fixed {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 9999;
+  }
+  .tink-waline-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: 0 0 auto;
+    background: var(--body-background);
+  }
+  #tink-waline-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tink-waline-logout {
+    margin-left: auto;
+    padding: 0 0 0 6px;
+    font-size: 16px;
+    opacity: .6;
+  }
+  .tink-waline-logout:hover { opacity: 1; }
+</style>
+
+<script>
+(function () {
+  var LOGIN_URL  = 'https://say.tinky.eu.cc/ui/login';
+  var IFRAME_URL = 'https://say.tinky.eu.cc/ui/whoami';
+
+  var box   = document.getElementById('tink-waline-box');
+  var avatar= document.getElementById('tink-waline-avatar');
+  var name  = document.getElementById('tink-waline-name');
+  var quit  = document.getElementById('tink-waline-logout');
+  var frame = document.getElementById('tink-waline-iframe');
+
+  function place() {
+    var sw =
+      document.querySelector('.color-scheme-switch') ||
+      document.querySelector('[class*="color-scheme-switch"]') ||
+      document.querySelector('.sidebar-footer');
+    if (sw && sw.parentNode && sw.parentNode !== document.body) {
+      sw.parentNode.insertBefore(box, sw.nextSibling);
+    } else {
+      box.classList.add('fixed');
+    }
+    box.hidden = false;
+  }
+  place();
+
+  function avatarURL(u) {
+    if (u.avatar && /^https?:/i.test(u.avatar)) return u.avatar;
+    if (u.mailMd5) return 'https://gravatar.loli.net/avatar/' + u.mailMd5 + '?s=64&d=identicon';
+    return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="44" height="44"%3E%3Ccircle cx="22" cy="22" r="22" fill="%23b8bcc4"/%3E%3C/svg%3E';
+  }
+
+  function render(user) {
+    if (user && (user.display_name || user.email)) {
+      avatar.src = avatarURL(user);
+      name.textContent = user.display_name || user.email;
+      quit.hidden = false;
+      box.dataset.state = 'in';
+    } else {
+      avatar.removeAttribute('src');
+      name.textContent = '登录';
+      quit.hidden = true;
+      box.dataset.state = 'out';
+    }
+  }
+
+  function ask() {
+    try { frame.contentWindow.postMessage({ type: 'tink-waline-refresh' }, '*'); } catch (e) {}
+    try { frame.contentWindow.location.href = IFRAME_URL; } catch (e) {}
+  }
+
+  window.addEventListener('message', function (e) {
+    if (e.origin !== 'https://say.tinky.eu.cc') return;
+    if (e.data && e.data.source === 'tink-waline-whoami') render(e.data.user);
+  });
+
+  box.addEventListener('click', function (e) {
+    if (e.target === quit) return;
+    if (box.dataset.state === 'in') {
+      window.open('https://say.tinky.eu.cc/ui/profile', '_blank', 'noopener');
+      return;
+    }
+    var w = window.open(LOGIN_URL, 'tink-waline-login', 'width=520,height=640');
+    var timer = setInterval(function () {
+      if (!w || w.closed) {
+        clearInterval(timer);
+        ask();
+      }
+    }, 500);
+  });
+
+  quit.addEventListener('click', function () {
+    try { frame.contentWindow.postMessage({ type: 'tink-waline-logout' }, '*'); } catch (e) {}
+  });
+
+  window.addEventListener('focus', function () {
+    if (box.dataset.state !== 'in') ask();
+  });
+  setInterval(function () {
+    if (box.dataset.state !== 'in') ask();
+  }, 5000);
+})();
+</script>
+

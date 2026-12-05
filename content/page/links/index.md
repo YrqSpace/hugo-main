@@ -20,6 +20,10 @@ links:
     description: 记录普通人的普通日常。
     website: https://lzh1.cn
     image: https://s41.ax1x.com/2026/11/08/pnhDz0U.jpg
+  - title: 博客汇
+    description: 万博汇聚 一源知新
+    website: https://bloghui.com/
+    image: mark-animated.svg
 menu:
     main: 
         weight: -50

@@ -27,7 +27,7 @@ links:
   - title: Xf_blog
     description: 学生、AI辅助开发、热爱折腾
     website: https://xfchannel.top/
-    image: :https://xfchannel.top/image/MEITU_20260128_220225596.jpg
+    image: https://xfchannel.top/image/MEITU_20260128_220225596.jpg
 menu:
     main: 
         weight: -50

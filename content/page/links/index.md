@@ -20,10 +20,6 @@ links:
     description: 记录普通人的普通日常。
     website: https://lzh1.cn
     image: https://s41.ax1x.com/2026/11/08/pnhDz0U.jpg
-  - title: 博客汇
-    description: 万博汇聚 一源知新
-    website: https://bloghui.com/
-    image: mark-animated.svg
   - title: Xf_blog
     description: 学生、AI辅助开发、热爱折腾
     website: https://xfchannel.top/

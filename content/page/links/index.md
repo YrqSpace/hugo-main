@@ -32,6 +32,10 @@ links:
     description: Protect What You Love.
     website: https://2x.nz/
     image: https://q2.qlogo.cn/headimg_dl?dst_uin=2726730791&spec=0
+  - title: 二星河hmの小窝
+    description: 人生是開發，不是預設
+    website: https://www.xhehm.com
+    image: https://www.xhehm.com/favicon.png
 menu:
     main: 
         weight: -50

@@ -904,7 +904,7 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   var quit  = document.getElementById('tink-waline-logout');
   var frame = document.getElementById('tink-waline-iframe');
 
-  var loginWin = null;  /* 【改1】新增，保存登录弹窗的引用 */
+  var loginWin = null;
 
   function place() {
     var sw =
@@ -930,7 +930,6 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
 
   function pickAvatar(u) {
     var a = (u && u.avatarUrl) ? String(u.avatarUrl) : '';
-    /* 镜像站的地址国内基本加载不出来，一律不用，直接换固定头像 */
     if (/gravatar|libravatar|geekzu|loli\.net/i.test(a)) a = '';
     return a || FIXED_AVATAR;
   }
@@ -940,19 +939,36 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
     avatar.src = letterAvatar(t && t !== '登录' ? t : '?');
   });
 
+  function localToken() {
+    try {
+      var w = JSON.parse(localStorage.getItem('WALINE_USER') || 'null');
+      if (w && w.token) return w.token;
+    } catch (e) {}
+    return '';
+  }
+
   function render(user) {
     if (user && user.display_name) {
       avatar.src = pickAvatar(user);
       name.textContent = user.display_name;
       quit.hidden = false;
       box.dataset.state = 'in';
-      /* 登录成功后关闭登录弹窗 */
       if (loginWin && !loginWin.closed) {
         try { loginWin.close(); } catch (_) {}
       }
       loginWin = null;
+
+      /* 左下角登录 -> 评论区：把 say 域的 token 写到本域 WALINE_USER */
+      if (user._token && user._token !== localToken()) {
+        var wu = {};
+        var raw = user._raw || {};
+        for (var k in raw) { if (raw.hasOwnProperty(k)) wu[k] = raw[k]; }
+        wu.token = user._token;
+        try { localStorage.setItem('WALINE_USER', JSON.stringify(wu)); } catch (e) {}
+        setTimeout(function () { location.reload(); }, 400);
+      }
     } else {
-      avatar.src = letterAvatar('?');   /* 【改2】原来是 removeAttribute('src')，改成给个默认头像 */
+      avatar.src = letterAvatar('?');
       name.textContent = '登录';
       quit.hidden = true;
       box.dataset.state = 'out';
@@ -961,20 +977,16 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
 
   function ask() {
     try { frame.contentWindow.postMessage({ type: 'tink-waline-refresh' }, '*'); } catch (e) {}
-    try { frame.contentWindow.location.href = IFRAME_URL; } catch (e) {}
+    /* 评论区登录 -> 左下角：把本域 token 交给 iframe 写入并验证 */
+    var t = localToken();
+    if (t) {
+      try { frame.contentWindow.postMessage({ type: 'tink-waline-sync-token', token: t }, '*'); } catch (e) {}
+    }
   }
 
   window.addEventListener('message', function (e) {
     if (e.origin !== 'https://say.tinky.eu.cc') return;
     if (e.data && e.data.source === 'tink-waline-whoami') render(e.data.user);
-    /* 【改3】新增：收到登录成功信号，关窗并刷新登录态 */
-    if (e.data && e.data.type === 'tink-waline-login-done') {
-      if (loginWin && !loginWin.closed) {
-        try { loginWin.close(); } catch (_) {}
-      }
-      loginWin = null;
-      ask();
-    }
   });
 
   box.addEventListener('click', function (e) {
@@ -983,7 +995,7 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
       window.open('https://say.tinky.eu.cc/ui/profile', '_blank', 'noopener');
       return;
     }
-    loginWin = window.open(LOGIN_URL, 'tink-waline-login', 'width=520,height=640');  /* 【改3续】原来存进局部变量 w */
+    loginWin = window.open(LOGIN_URL, 'tink-waline-login', 'width=520,height=640');
     var timer = setInterval(function () {
       if (!loginWin || loginWin.closed) {
         clearInterval(timer);

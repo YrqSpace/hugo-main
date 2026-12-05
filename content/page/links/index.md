@@ -28,6 +28,10 @@ links:
     description: 学生、AI辅助开发、热爱折腾
     website: https://xfchannel.top/
     image: https://xfchannel.top/image/MEITU_20260128_220225596.jpg
+  - title: 二叉树树
+    description: Protect What You Love.
+    website: https://2x.nz/
+    image: https://q2.qlogo.cn/headimg_dl?dst_uin=2726730791&spec=0
 menu:
     main: 
         weight: -50

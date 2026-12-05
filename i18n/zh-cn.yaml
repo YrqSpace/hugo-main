@@ -62,4 +62,4 @@ search:
 
 footer:
     builtWith:
-        other: Build using Hugo
+        other: 'Build using Hugo · 本站已开源至 <a href="https://github.com/YrqSpace/hugo-main" target="_blank" rel="noopener">GitHub</a>'

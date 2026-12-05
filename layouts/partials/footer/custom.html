@@ -904,6 +904,8 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   var quit  = document.getElementById('tink-waline-logout');
   var frame = document.getElementById('tink-waline-iframe');
 
+  var loginWin = null;  /* 【改1】新增，保存登录弹窗的引用 */
+
   function place() {
     var sw =
       document.querySelector('.color-scheme-switch') ||
@@ -928,7 +930,6 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
 
   function pickAvatar(u) {
     var a = (u && u.avatarUrl) ? String(u.avatarUrl) : '';
-    /* 镜像站的地址国内基本加载不出来，一律不用，直接换固定头像 */
     if (/gravatar|libravatar|geekzu|loli\.net/i.test(a)) a = '';
     return a || FIXED_AVATAR;
   }
@@ -945,7 +946,7 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
       quit.hidden = false;
       box.dataset.state = 'in';
     } else {
-      avatar.removeAttribute('src');
+      avatar.src = letterAvatar('?');   /* 【改2】原来是 removeAttribute('src')，改成给个默认头像 */
       name.textContent = '登录';
       quit.hidden = true;
       box.dataset.state = 'out';
@@ -960,6 +961,14 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   window.addEventListener('message', function (e) {
     if (e.origin !== 'https://say.tinky.eu.cc') return;
     if (e.data && e.data.source === 'tink-waline-whoami') render(e.data.user);
+    /* 【改3】新增：收到登录成功信号，关窗并刷新登录态 */
+    if (e.data && e.data.type === 'tink-waline-login-done') {
+      if (loginWin && !loginWin.closed) {
+        try { loginWin.close(); } catch (_) {}
+      }
+      loginWin = null;
+      ask();
+    }
   });
 
   box.addEventListener('click', function (e) {
@@ -968,10 +977,11 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
       window.open('https://say.tinky.eu.cc/ui/profile', '_blank', 'noopener');
       return;
     }
-    var w = window.open(LOGIN_URL, 'tink-waline-login', 'width=520,height=640');
+    loginWin = window.open(LOGIN_URL, 'tink-waline-login', 'width=520,height=640');  /* 【改3续】原来存进局部变量 w */
     var timer = setInterval(function () {
-      if (!w || w.closed) {
+      if (!loginWin || loginWin.closed) {
         clearInterval(timer);
+        loginWin = null;
         ask();
       }
     }, 500);
@@ -989,4 +999,3 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   }, 5000);
 })();
 </script>
-

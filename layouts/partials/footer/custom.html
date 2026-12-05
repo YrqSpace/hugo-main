@@ -905,6 +905,23 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   var frame = document.getElementById('tink-waline-iframe');
 
   var loginWin = null;
+  var exiting = false;
+
+  /* 刷新后恢复滚动位置：只在因登录同步而 reload 时生效 */
+  (function restoreScroll() {
+    var s = sessionStorage.getItem('tink-restore-scroll');
+    if (s === null) return;
+    try { sessionStorage.removeItem('tink-restore-scroll'); } catch (e) {}
+    var y = parseInt(s, 10) || 0;
+    [0, 300, 1000].forEach(function (d) {
+      setTimeout(function () { try { window.scrollTo(0, y); } catch (e) {} }, d);
+    });
+  })();
+
+  function reloadKeepingScroll() {
+    try { sessionStorage.setItem('tink-restore-scroll', String(window.scrollY || window.pageYOffset || 0)); } catch (e) {}
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 300);
+  }
 
   function place() {
     var sw =
@@ -958,14 +975,13 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
       }
       loginWin = null;
 
-      /* 左下角登录 -> 评论区：把 say 域的 token 写到本域 WALINE_USER */
-      if (user._token && user._token !== localToken()) {
+      if (!exiting && user._token && user._token !== localToken()) {
         var wu = {};
         var raw = user._raw || {};
         for (var k in raw) { if (raw.hasOwnProperty(k)) wu[k] = raw[k]; }
         wu.token = user._token;
         try { localStorage.setItem('WALINE_USER', JSON.stringify(wu)); } catch (e) {}
-        setTimeout(function () { location.reload(); }, 400);
+        reloadKeepingScroll();
       }
     } else {
       avatar.src = letterAvatar('?');
@@ -976,8 +992,8 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   }
 
   function ask() {
+    if (exiting) return;
     try { frame.contentWindow.postMessage({ type: 'tink-waline-refresh' }, '*'); } catch (e) {}
-    /* 评论区登录 -> 左下角：把本域 token 交给 iframe 写入并验证 */
     var t = localToken();
     if (t) {
       try { frame.contentWindow.postMessage({ type: 'tink-waline-sync-token', token: t }, '*'); } catch (e) {}
@@ -1005,8 +1021,14 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
     }, 500);
   });
 
-  quit.addEventListener('click', function () {
-    try { frame.contentWindow.postMessage({ type: 'tink-waline-logout' }, '*'); } catch (e) {}
+  quit.addEventListener('click', function (e) {
+    e.stopPropagation();
+    exiting = true;
+    try { localStorage.removeItem('WALINE_USER'); } catch (err) {}
+    try { localStorage.removeItem('TOKEN'); sessionStorage.removeItem('TOKEN'); } catch (err) {}
+    try { frame.contentWindow.postMessage({ type: 'tink-waline-logout' }, '*'); } catch (err) {}
+    render(null);
+    reloadKeepingScroll();
   });
 
   window.addEventListener('focus', function () {

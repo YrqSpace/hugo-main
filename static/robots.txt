@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tinkerlog.dpdns.org/sitemap.xml
+Sitemap: https://tinky.eu.cc/sitemap.xml

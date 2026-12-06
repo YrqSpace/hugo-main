@@ -32,6 +32,10 @@ links:
     description: 人生是開發，不是預設
     website: https://www.xhehm.com
     image: https://www.xhehm.com/favicon.png
+  - title: BlogsClub
+    description: BlogsClub 是一个独立且相互包容的个人博客俱乐部，旨在为博主们提供一个互相交流、学习和进步的空间，让博主们能够在这里共同分享彼此的经验和知识，共同进步。
+    website: https://www.blogsclub.org/
+    image: https://www.blogsclub.org/usr/uploads/2025/01/805458213.jpg
 menu:
     main: 
         weight: -50

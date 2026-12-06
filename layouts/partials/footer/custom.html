@@ -1003,7 +1003,15 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
 
   window.addEventListener('message', function (e) {
     if (e.origin !== 'https://say.tinky.eu.cc') return;
-    if (e.data && e.data.source === 'tink-waline-whoami') render(e.data.user);
+    if (e.data && e.data.source === 'tink-waline-whoami') { render(e.data.user); return; }
+    if (e.data && e.data.type === 'tink-waline-login-done' && e.data.token) {
+      var wu = {};
+      try { wu = JSON.parse(localStorage.getItem('WALINE_USER') || '{}') || {}; } catch (err) {}
+      wu.token = e.data.token;
+      try { localStorage.setItem('WALINE_USER', JSON.stringify(wu)); } catch (err) {}
+      try { frame.contentWindow.postMessage({ type: 'tink-waline-sync-token', token: e.data.token }, '*'); } catch (err) {}
+      try { frame.contentWindow.postMessage({ type: 'tink-waline-refresh' }, '*'); } catch (err) {}
+    }
   });
 
   box.addEventListener('click', function (e) {

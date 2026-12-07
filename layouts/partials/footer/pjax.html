@@ -186,6 +186,51 @@ window.__walineCfg = {{ $config | jsonify | safeJS }};
     });
   }
 
+  // ------------------------------------------------------------------
+  // 清理地址栏里的防缓存参数 ?t=时间戳
+  //
+  // pjax 库默认开启 cacheBust，请求前会拼 ?t=Date.now()；
+  // handleResponse 里又用 request.responseURL 覆盖了 state.href，
+  // 于是这个时间戳被 pushState 写进地址栏，一直挂在那儿。
+  //
+  // 这里只清看得见的地址栏：请求阶段照旧带 t 绕过缓存，
+  // 而 history.state 原样回写（其中 url 仍是带 t 的地址），
+  // 这样浏览器前进/后退走 popstate 时 pjax 依旧请求带 t 的地址，
+  // 不会拿到 CDN / GitHub Pages 的缓存页显示旧内容。
+  //
+  // 只删纯数字且长度 >= 10 的 t，避免误伤搜索页的 keyword / q。
+  // ------------------------------------------------------------------
+  function stripCacheBust() {
+    var here = window.location.href;
+    if (here.indexOf("t=") === -1) return;
+    var u;
+    try {
+      u = new URL(here);
+    } catch (e) {
+      return;
+    }
+    var t = u.searchParams.get("t");
+    if (!t || !/^[0-9]{10,}$/.test(t)) return;
+    u.searchParams.delete("t");
+    var clean = u.pathname + u.search + u.hash;
+    try {
+      // 第二个参数原样回写 history.state：保住 uid / scrollPos / url
+      history.replaceState(history.state, document.title, clean);
+    } catch (e) {
+      console.warn("[pjax] 清理 ?t= 参数失败", e);
+    }
+  }
+
+  // 切换完成后清理（此时库已 pushState，replaceState 能覆盖生效）
+  document.addEventListener("pjax:complete", stripCacheBust);
+  document.addEventListener("pjax:end", stripCacheBust);
+  // 首次进来若地址上已带 ?t= 也顺手清掉
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", stripCacheBust);
+  } else {
+    stripCacheBust();
+  }
+
   document.addEventListener("pjax:send", function () {
     if (window.topbar && typeof topbar.show === "function") topbar.show();
   });

@@ -231,6 +231,8 @@ window.__walineCfg = {{ $config | jsonify | safeJS }};
     stripCacheBust();
   }
 
+
+  
   document.addEventListener("pjax:send", function () {
     if (window.topbar && typeof topbar.show === "function") topbar.show();
   });

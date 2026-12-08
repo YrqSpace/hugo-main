@@ -13,3 +13,11 @@ Desktop.ini
 
 .tb_probe.txt
 _writetest.tmp
+
+# local scripts and backups
+/weihu.ps1
+/maint.js
+/上传.bat
+/本地预览搜索.bat
+/hugo.yaml.bak
+/_backup_friend_search/

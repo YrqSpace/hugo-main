@@ -2,7 +2,7 @@
   <div class="fb-title">页面显示正常，但我遇到问题？</div>
   <div class="fb-desc">一键提交反馈并附上复现时间，我们会尽快排查核实。</div>
   <a class="fb-btn" id="fb-btn" href="#">一键提交反馈</a>
-  <div class="fb-hint">提交时自动附带：复现时间 · 当前页面 · 浏览器与屏幕信息</div>
+  <div class="fb-hint">跳转到 GitHub Issues · 自动附带复现时间、当前页面与浏览器信息 · 需登录 GitHub</div>
 </div>
 
 <style>
@@ -18,7 +18,7 @@
 
 <script>
 (function () {
-  var MAIL = 'you@example.com'; // ← 改成你的邮箱
+  var REPO = 'YrqSpace/hugo-main'; // ← 反馈提到哪个仓库
 
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var d = new Date(Date.now() + 8 * 3600 * 1000);
@@ -26,17 +26,23 @@
            ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + ' (UTC+8)';
 
   var body = [
-    '复现时间：' + ts,
-    '页面地址：' + location.href,
-    '浏览器：' + navigator.userAgent,
-    '屏幕：' + screen.width + 'x' + screen.height,
+    '## 问题描述',
+    '（请填写你遇到了什么，最好附上截图）',
     '',
-    '问题描述：',
-    '（请补充操作步骤，最好附上截图）'
+    '## 复现步骤',
+    '1. ',
+    '2. ',
+    '',
+    '## 环境信息（自动生成，请勿删除）',
+    '- 复现时间：' + ts,
+    '- 页面地址：' + location.href,
+    '- 浏览器：' + navigator.userAgent,
+    '- 屏幕分辨率：' + screen.width + 'x' + screen.height
   ].join('\n');
 
   document.getElementById('fb-btn').href =
-    'mailto:' + MAIL + '?subject=' + encodeURIComponent('[博客反馈] ' + location.hostname) +
+    'https://github.com/' + REPO + '/issues/new' +
+    '?title=' + encodeURIComponent('[博客反馈] ' + location.hostname) +
     '&body=' + encodeURIComponent(body);
 })();
 </script>

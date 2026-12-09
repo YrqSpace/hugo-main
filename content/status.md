@@ -6,3 +6,5 @@ comments: false
 
 
 {{< status >}}
+
+{{< feedback >}}

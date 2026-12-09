@@ -1,0 +1,42 @@
+<div class="fb-card">
+  <div class="fb-title">页面显示正常，但我遇到问题？</div>
+  <div class="fb-desc">一键提交反馈并附上复现时间，我们会尽快排查核实。</div>
+  <a class="fb-btn" id="fb-btn" href="#">一键提交反馈</a>
+  <div class="fb-hint">提交时自动附带：复现时间 · 当前页面 · 浏览器与屏幕信息</div>
+</div>
+
+<style>
+.fb-card{--fb-accent:#1a7f37;--fb-fg:var(--text-color,#333);--fb-sub:var(--text-color-subtle,#666);--fb-line:var(--border-color,#e5e5e5);color:var(--fb-fg);border:1px solid var(--fb-line);border-radius:10px;padding:20px 22px;margin:1.5rem 0;font-size:1.05rem;line-height:1.6}
+[data-scheme="dark"] .fb-card{--fb-fg:#e8e8e8;--fb-sub:#bbb;--fb-line:#333}
+@media (prefers-color-scheme:dark){.fb-card:not([data-scheme="light"]){--fb-fg:#e8e8e8;--fb-sub:#bbb;--fb-line:#333}}
+.fb-title{font-weight:700;font-size:1.25rem;margin-bottom:8px}
+.fb-desc{color:var(--fb-sub);margin-bottom:16px}
+.fb-btn{display:inline-flex;align-items:center;gap:8px;background:var(--fb-accent);color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600;font-size:1.05rem}
+.fb-btn:hover{filter:brightness(1.1)}
+.fb-hint{color:var(--fb-sub);font-size:.95rem;margin-top:12px}
+</style>
+
+<script>
+(function () {
+  var MAIL = 'you@example.com'; // ← 改成你的邮箱
+
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var d = new Date(Date.now() + 8 * 3600 * 1000);
+  var ts = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) +
+           ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + ' (UTC+8)';
+
+  var body = [
+    '复现时间：' + ts,
+    '页面地址：' + location.href,
+    '浏览器：' + navigator.userAgent,
+    '屏幕：' + screen.width + 'x' + screen.height,
+    '',
+    '问题描述：',
+    '（请补充操作步骤，最好附上截图）'
+  ].join('\n');
+
+  document.getElementById('fb-btn').href =
+    'mailto:' + MAIL + '?subject=' + encodeURIComponent('[博客反馈] ' + location.hostname) +
+    '&body=' + encodeURIComponent(body);
+})();
+</script>

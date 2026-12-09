@@ -5,6 +5,7 @@
     <a class="ds-more" href="https://tinky.instatus.com/zh" target="_blank" rel="noopener">状态页 ↗</a>
   </div>
   <ul class="ds-list" id="ds-list"></ul>
+  <div class="ds-axis"><span>90 天前</span><span>今天</span></div>
 </div>
 
 <style>
@@ -21,18 +22,28 @@
 .ds-title{flex:1}
 .ds-more{color:var(--ds-sub);font-weight:400;text-decoration:none;font-size:1.05rem}
 .ds-more:hover{text-decoration:underline}
-.ds-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.ds-list li{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--ds-line);border-radius:8px;background:var(--ds-bg)}
+.ds-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ds-list li{padding:13px 15px;border:1px solid var(--ds-line);border-radius:8px;background:var(--ds-bg)}
+.ds-row{display:flex;align-items:center;gap:12px}
 .ds-ico{width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ds-sub)}
 .ds-ico svg{width:18px;height:18px;display:block}
-.ds-list .tag{margin-left:auto;color:var(--ds-sub);font-size:1.1rem}
+.ds-name{font-weight:600}
+.ds-pct{margin-left:auto;color:var(--ds-ok);font-size:1.1rem;white-space:nowrap}
+.ds-pct.bad{color:var(--ds-bad)}
+.ds-bars{display:grid;grid-template-columns:repeat(90,minmax(2px,1fr));gap:2px;margin-top:10px}
+.ds-bars i{height:24px;border-radius:2px;background:var(--ds-ok);opacity:.9}
+.ds-bars i.bad{background:var(--ds-bad)}
+.ds-bars i.none{background:var(--ds-line);opacity:.4}
+.ds-axis{display:flex;justify-content:space-between;color:var(--ds-sub);font-size:1rem;margin-top:8px}
 </style>
 
 <script>
 (function () {
   var API = 'https://tinky.instatus.com/v3/components.json';
   var SUMMARY = 'https://tinky.instatus.com/v3/summary.json';
+  var HISTORY = '/uptime-history.json';
   var PAGE = 'https://tinky.instatus.com/zh';
+  var DAYS = 90;
 
   var BLOG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.875 6.27a2.225 2.225 0 0 1 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98h-.033" /><path d="M10 8h4" /><path d="M12 8v8" /></svg>';
   var COMMENT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M22 22a2 2 0 0 0 -2 -2h-2a2 2 0 0 0 -2 2" /><path d="M12.454 19.97a9.9 9.9 0 0 1 -4.754 -.97l-4.7 1l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c1.667 1.423 2.596 3.294 2.747 5.216" /></svg>';
@@ -40,6 +51,7 @@
 
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   var CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
   var list = document.getElementById('ds-list');
   var mark = document.getElementById('ds-mark');
   var title = document.getElementById('ds-title');
@@ -51,33 +63,57 @@
     mark.className = 'ds-badge ds-badge-lg ' + (ok ? 'ok' : 'bad');
     mark.innerHTML = ok ? CHECK : CROSS;
   }
-
-  fetch(API).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (data) {
-      var items = (data.components || []).filter(function (c) { return !c.children || !c.children.length; });
-      list.innerHTML = items.map(function (c) {
-        var ok = c.status === 'OPERATIONAL';
-        var text = ok ? '运行正常' : c.status.replace(/_/g, ' ').toLowerCase();
-        var ico = '<span class="ds-ico">' + (ICONS[c.name] || BLOG) + '</span>';
-        return '<li>' + ico + badge(ok) + '<span>' + c.name + '</span><span class="tag">' + text + '</span></li>';
-      }).join('') || '<li>暂无监控项</li>';
-
-      var allOk = items.every(function (c) { return c.status === 'OPERATIONAL'; });
-      return fetch(SUMMARY).then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (s) {
-          var up = s && s.page && s.page.status === 'UP';
-          title.textContent = allOk && up ? '所有系统运行中' : '部分服务异常';
-          setMark(allOk && up);
-        }).catch(function () {
-          title.textContent = allOk ? '所有系统运行中' : '部分服务异常';
-          setMark(allOk);
-        });
-    })
-    .catch(function () {
-      list.innerHTML = '<li><span>状态获取失败，<a href="' + PAGE + '" target="_blank" rel="noopener">点此查看状态页</a></span></li>';
-      title.textContent = '状态获取失败';
-      mark.className = 'ds-badge ds-badge-lg bad';
-      mark.innerHTML = CROSS;
+  function getJSON(url) {
+    return fetch(url, {cache:'no-store'}).then(function (r) {
+      if (!r.ok) throw 0;
+      return r.json();
     });
+  }
+  function barsFor(name, hist) {
+    var dates = Object.keys(hist[name] || {}).sort().slice(-DAYS);
+    var pad = new Array(DAYS - dates.length + 1).join('<i class="none"></i>');
+    return pad + dates.map(function (d) {
+      return '<i class="' + (hist[name][d] ? '' : 'bad') + '"></i>';
+    }).join('');
+  }
+  function pctFor(name, hist, okNow) {
+    var vals = hist[name] || {};
+    var ds = Object.keys(vals);
+    if (!ds.length) return okNow ? '100.0% 正常运行时间' : '当前异常';
+    var good = ds.filter(function (d) { return vals[d]; }).length;
+    var p = (good / ds.length * 100).toFixed(1);
+    return p + '% 正常运行时间';
+  }
+
+  Promise.all([
+    getJSON(API),
+    getJSON(SUMMARY).catch(function () { return null; }),
+    getJSON(HISTORY).catch(function () { return {}; })
+  ]).then(function (res) {
+    var comps = res[0], summary = res[1], hist = res[2];
+    var items = (comps.components || []).filter(function (c) { return !c.children || !c.children.length; });
+
+    list.innerHTML = items.map(function (c) {
+      var ok = c.status === 'OPERATIONAL';
+      var ico = '<span class="ds-ico">' + (ICONS[c.name] || BLOG) + '</span>';
+      return '<li>' +
+        '<div class="ds-row">' + ico + badge(ok) +
+        '<span class="ds-name">' + c.name + '</span>' +
+        '<span class="ds-pct' + (ok ? '' : ' bad') + '">' + pctFor(c.name, hist, ok) + '</span>' +
+        '</div>' +
+        '<div class="ds-bars">' + barsFor(c.name, hist) + '</div>' +
+        '</li>';
+    }).join('') || '<li>暂无监控项</li>';
+
+    var allOk = items.every(function (c) { return c.status === 'OPERATIONAL'; });
+    var up = summary && summary.page && summary.page.status === 'UP';
+    title.textContent = allOk && up ? '所有系统运行中' : '部分服务异常';
+    setMark(allOk && up);
+  }).catch(function () {
+    list.innerHTML = '<li><span>状态获取失败，<a href="' + PAGE + '" target="_blank" rel="noopener">点此查看状态页</a></span></li>';
+    title.textContent = '状态获取失败';
+    mark.className = 'ds-badge ds-badge-lg bad';
+    mark.innerHTML = CROSS;
+  });
 })();
 </script>

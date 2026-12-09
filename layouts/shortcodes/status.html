@@ -23,8 +23,8 @@
 .ds-more:hover{text-decoration:underline}
 .ds-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .ds-list li{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--ds-line);border-radius:8px;background:var(--ds-bg)}
-.ds-ico{width:24px;height:24px;border-radius:4px;flex:none;object-fit:contain}
-.ds-ph{background:linear-gradient(135deg,#94a3b8,#64748b)}
+.ds-ico{width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ds-sub)}
+.ds-ico svg{width:18px;height:18px;display:block}
 .ds-list .tag{margin-left:auto;color:var(--ds-sub);font-size:1.1rem}
 </style>
 
@@ -33,10 +33,11 @@
   var API = 'https://tinky.instatus.com/v3/components.json';
   var SUMMARY = 'https://tinky.instatus.com/v3/summary.json';
   var PAGE = 'https://tinky.instatus.com/zh';
-  var ICONS = {
-    'tinky.eu.cc': 'https://icons.duckduckgo.com/ip3/tinky.eu.cc.ico',
-    'say.tinky.eu.cc': 'https://icons.duckduckgo.com/ip3/say.tinky.eu.cc.ico'
-  };
+
+  var BLOG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.875 6.27a2.225 2.225 0 0 1 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98h-.033" /><path d="M10 8h4" /><path d="M12 8v8" /></svg>';
+  var COMMENT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M22 22a2 2 0 0 0 -2 -2h-2a2 2 0 0 0 -2 2" /><path d="M12.454 19.97a9.9 9.9 0 0 1 -4.754 -.97l-4.7 1l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c1.667 1.423 2.596 3.294 2.747 5.216" /></svg>';
+  var ICONS = { 'tinky.eu.cc': BLOG, 'say.tinky.eu.cc': COMMENT };
+
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   var CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var list = document.getElementById('ds-list');
@@ -50,13 +51,6 @@
     mark.className = 'ds-badge ds-badge-lg ' + (ok ? 'ok' : 'bad');
     mark.innerHTML = ok ? CHECK : CROSS;
   }
-  function iconFor(name) {
-    if (ICONS[name]) return ICONS[name];
-    var host = String(name).trim().toLowerCase();
-    return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(host)
-      ? 'https://icons.duckduckgo.com/ip3/' + host + '.ico'
-      : '';
-  }
 
   fetch(API).then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (data) {
@@ -64,18 +58,9 @@
       list.innerHTML = items.map(function (c) {
         var ok = c.status === 'OPERATIONAL';
         var text = ok ? '运行正常' : c.status.replace(/_/g, ' ').toLowerCase();
-        var src = iconFor(c.name);
-        var ico = src ? '<img class="ds-ico" src="' + src + '" alt="" loading="lazy">' : '<span class="ds-ico ds-ph"></span>';
+        var ico = '<span class="ds-ico">' + (ICONS[c.name] || BLOG) + '</span>';
         return '<li>' + ico + badge(ok) + '<span>' + c.name + '</span><span class="tag">' + text + '</span></li>';
       }).join('') || '<li>暂无监控项</li>';
-
-      Array.prototype.forEach.call(list.querySelectorAll('img.ds-ico'), function (img) {
-        img.addEventListener('error', function () {
-          var ph = document.createElement('span');
-          ph.className = 'ds-ico ds-ph';
-          img.parentNode.replaceChild(ph, img);
-        });
-      });
 
       var allOk = items.every(function (c) { return c.status === 'OPERATIONAL'; });
       return fetch(SUMMARY).then(function (r) { return r.ok ? r.json() : null; })

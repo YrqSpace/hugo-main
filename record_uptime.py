@@ -8,14 +8,16 @@ import os
 
 API = "https://tinky.instatus.com/v3/components.json"
 HISTORY = "static/uptime-history.json"
+UA = {"User-Agent": "Mozilla/5.0 (compatible; UptimeRecorder/1.0)"}
 
 
 def main():
-    with urllib.request.urlopen(API, timeout=20) as r:
+    req = urllib.request.Request(API, headers=UA)
+    with urllib.request.urlopen(req, timeout=20) as r:
         data = json.load(r)
 
     # 北京时间当天
-    today = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime("%Y-%m-%d")
+    today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).strftime("%Y-%m-%d")
 
     os.makedirs(os.path.dirname(HISTORY), exist_ok=True)
     try:

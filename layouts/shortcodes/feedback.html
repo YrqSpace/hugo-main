@@ -18,7 +18,8 @@
 
 <script>
 (function () {
-  var REPO = 'YrqSpace/hugo-main'; // ← 反馈提到哪个仓库
+  var REPO = 'YrqSpace/hugo-main';
+  var NL = String.fromCharCode(10);
 
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var d = new Date(Date.now() + 8 * 3600 * 1000);
@@ -38,7 +39,7 @@
     '- 页面地址：' + location.href,
     '- 浏览器：' + navigator.userAgent,
     '- 屏幕分辨率：' + screen.width + 'x' + screen.height
-  ].join('\n');
+  ].join(NL);
 
   document.getElementById('fb-btn').href =
     'https://github.com/' + REPO + '/issues/new' +

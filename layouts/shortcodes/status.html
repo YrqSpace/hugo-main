@@ -1,6 +1,8 @@
 <div class="ds-status">
   <div class="ds-head">
-    <span class="ds-dot" id="ds-dot"></span>
+    <span class="ds-mark" id="ds-mark">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>
+    </span>
     <span class="ds-title" id="ds-title">正在获取状态…</span>
     <a class="ds-more" href="https://tinky.instatus.com/zh" target="_blank" rel="noopener">状态页 ↗</a>
   </div>
@@ -8,19 +10,21 @@
 </div>
 
 <style>
-.ds-status{--ds-ok:#22c55e;--ds-bad:#ef4444;--ds-fg:var(--text-color,#333);--ds-sub:var(--text-color-subtle,#888);--ds-bg:var(--card-bg,transparent);--ds-line:var(--border-color,#e5e5e5);color:var(--ds-fg);border:1px solid var(--ds-line);border-radius:10px;padding:16px 18px;margin:1.5rem 0;font-size:.9rem}
-[data-scheme="dark"] .ds-status{--ds-fg:#e8e8e8;--ds-sub:#999;--ds-line:#333}
-@media (prefers-color-scheme:dark){.ds-status:not([data-scheme="light"]){--ds-fg:#e8e8e8;--ds-sub:#999;--ds-line:#333}}
-.ds-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:600}
-.ds-dot{width:10px;height:10px;border-radius:50%;background:var(--ds-sub);flex:none}
-.ds-dot.ok{background:var(--ds-ok);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
-.ds-dot.bad{background:var(--ds-bad);box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+.ds-status{--ds-ok:#22c55e;--ds-bad:#ef4444;--ds-fg:var(--text-color,#333);--ds-sub:var(--text-color-subtle,#666);--ds-bg:var(--card-bg,transparent);--ds-line:var(--border-color,#e5e5e5);color:var(--ds-fg);border:1px solid var(--ds-line);border-radius:10px;padding:18px 20px;margin:1.5rem 0;font-size:1.05rem;line-height:1.6}
+[data-scheme="dark"] .ds-status{--ds-fg:#e8e8e8;--ds-sub:#bbb;--ds-line:#333}
+@media (prefers-color-scheme:dark){.ds-status:not([data-scheme="light"]){--ds-fg:#e8e8e8;--ds-sub:#bbb;--ds-line:#333}}
+.ds-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:700;font-size:1.15rem}
+.ds-mark{display:inline-flex;color:var(--ds-sub);flex:none}
+.ds-mark.ok{color:var(--ds-ok)}
+.ds-mark.bad{color:var(--ds-bad)}
 .ds-title{flex:1}
-.ds-more{color:var(--ds-sub);font-weight:400;text-decoration:none;font-size:.82rem}
+.ds-more{color:var(--ds-sub);font-weight:400;text-decoration:none;font-size:.95rem}
 .ds-more:hover{text-decoration:underline}
-.ds-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ds-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ds-line);border-radius:8px;background:var(--ds-bg)}
-.ds-list .tag{margin-left:auto;color:var(--ds-sub);font-size:.8rem}
+.ds-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ds-list li{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--ds-line);border-radius:8px;background:var(--ds-bg)}
+.ds-ico{width:20px;height:20px;border-radius:4px;flex:none;object-fit:contain}
+.ds-ph{background:linear-gradient(135deg,#94a3b8,#64748b)}
+.ds-list .tag{margin-left:auto;color:var(--ds-sub);font-size:.95rem}
 </style>
 
 <script>
@@ -28,13 +32,24 @@
   var API = 'https://tinky.instatus.com/v3/components.json';
   var SUMMARY = 'https://tinky.instatus.com/v3/summary.json';
   var PAGE = 'https://tinky.instatus.com/zh';
+  var ICONS = {
+    'tinky.eu.cc': 'https://icons.duckduckgo.com/ip3/tinky.eu.cc.ico',
+    'say.tinky.eu.cc': 'https://icons.duckduckgo.com/ip3/say.tinky.eu.cc.ico'
+  };
   var list = document.getElementById('ds-list');
-  var dot = document.getElementById('ds-dot');
+  var mark = document.getElementById('ds-mark');
   var title = document.getElementById('ds-title');
 
-  function setState(name, ok) {
-    title.textContent = name;
-    dot.className = 'ds-dot ' + (ok ? 'ok' : 'bad');
+  function markOk(ok) {
+    mark.className = 'ds-mark ' + (ok ? 'ok' : 'bad');
+  }
+
+  function iconFor(name) {
+    if (ICONS[name]) return ICONS[name];
+    var host = String(name).trim().toLowerCase();
+    return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(host)
+      ? 'https://icons.duckduckgo.com/ip3/' + host + '.ico'
+      : '';
   }
 
   fetch(API).then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -43,19 +58,35 @@
       list.innerHTML = items.map(function (c) {
         var ok = c.status === 'OPERATIONAL';
         var text = ok ? '运行正常' : c.status.replace(/_/g, ' ').toLowerCase();
-        return '<li><span class="ds-dot ' + (ok ? 'ok' : 'bad') + '"></span>' +
+        var src = iconFor(c.name);
+        var ico = src ? '<img class="ds-ico" src="' + src + '" alt="" loading="lazy">' : '<span class="ds-ico ds-ph"></span>';
+        return '<li>' + ico + '<span class="ds-dot ' + (ok ? 'ok' : 'bad') + '" style="width:9px;height:9px;border-radius:50%;background:' + (ok ? 'var(--ds-ok)' : 'var(--ds-bad)') + ';flex:none"></span>' +
                '<span>' + c.name + '</span><span class="tag">' + text + '</span></li>';
       }).join('') || '<li>暂无监控项</li>';
+
+      Array.prototype.forEach.call(list.querySelectorAll('img.ds-ico'), function (img) {
+        img.addEventListener('error', function () {
+          var ph = document.createElement('span');
+          ph.className = 'ds-ico ds-ph';
+          img.parentNode.replaceChild(ph, img);
+        });
+      });
+
       var allOk = items.every(function (c) { return c.status === 'OPERATIONAL'; });
       return fetch(SUMMARY).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (s) {
           var up = s && s.page && s.page.status === 'UP';
-          setState(allOk && up ? '所有系统运行中' : '部分服务异常', allOk && up);
-        }).catch(function () { setState(allOk ? '所有系统运行中' : '部分服务异常', allOk); });
+          title.textContent = allOk && up ? '所有系统运行中' : '部分服务异常';
+          markOk(allOk && up);
+        }).catch(function () {
+          title.textContent = allOk ? '所有系统运行中' : '部分服务异常';
+          markOk(allOk);
+        });
     })
     .catch(function () {
       list.innerHTML = '<li><span>状态获取失败，<a href="' + PAGE + '" target="_blank" rel="noopener">点此查看状态页</a></span></li>';
-      setState('状态获取失败', false);
+      title.textContent = '状态获取失败';
+      mark.className = 'ds-mark bad';
     });
 })();
 </script>

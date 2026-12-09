@@ -1,0 +1,61 @@
+<div class="ds-status">
+  <div class="ds-head">
+    <span class="ds-dot" id="ds-dot"></span>
+    <span class="ds-title" id="ds-title">正在获取状态…</span>
+    <a class="ds-more" href="https://tinky.instatus.com/zh" target="_blank" rel="noopener">状态页 ↗</a>
+  </div>
+  <ul class="ds-list" id="ds-list"></ul>
+</div>
+
+<style>
+.ds-status{--ds-ok:#22c55e;--ds-bad:#ef4444;--ds-fg:var(--text-color,#333);--ds-sub:var(--text-color-subtle,#888);--ds-bg:var(--card-bg,transparent);--ds-line:var(--border-color,#e5e5e5);color:var(--ds-fg);border:1px solid var(--ds-line);border-radius:10px;padding:16px 18px;margin:1.5rem 0;font-size:.9rem}
+[data-scheme="dark"] .ds-status{--ds-fg:#e8e8e8;--ds-sub:#999;--ds-line:#333}
+@media (prefers-color-scheme:dark){.ds-status:not([data-scheme="light"]){--ds-fg:#e8e8e8;--ds-sub:#999;--ds-line:#333}}
+.ds-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:600}
+.ds-dot{width:10px;height:10px;border-radius:50%;background:var(--ds-sub);flex:none}
+.ds-dot.ok{background:var(--ds-ok);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+.ds-dot.bad{background:var(--ds-bad);box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+.ds-title{flex:1}
+.ds-more{color:var(--ds-sub);font-weight:400;text-decoration:none;font-size:.82rem}
+.ds-more:hover{text-decoration:underline}
+.ds-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ds-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ds-line);border-radius:8px;background:var(--ds-bg)}
+.ds-list .tag{margin-left:auto;color:var(--ds-sub);font-size:.8rem}
+</style>
+
+<script>
+(function () {
+  var API = 'https://tinky.instatus.com/v3/components.json';
+  var SUMMARY = 'https://tinky.instatus.com/v3/summary.json';
+  var PAGE = 'https://tinky.instatus.com/zh';
+  var list = document.getElementById('ds-list');
+  var dot = document.getElementById('ds-dot');
+  var title = document.getElementById('ds-title');
+
+  function setState(name, ok) {
+    title.textContent = name;
+    dot.className = 'ds-dot ' + (ok ? 'ok' : 'bad');
+  }
+
+  fetch(API).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (data) {
+      var items = (data.components || []).filter(function (c) { return !c.children || !c.children.length; });
+      list.innerHTML = items.map(function (c) {
+        var ok = c.status === 'OPERATIONAL';
+        var text = ok ? '运行正常' : c.status.replace(/_/g, ' ').toLowerCase();
+        return '<li><span class="ds-dot ' + (ok ? 'ok' : 'bad') + '"></span>' +
+               '<span>' + c.name + '</span><span class="tag">' + text + '</span></li>';
+      }).join('') || '<li>暂无监控项</li>';
+      var allOk = items.every(function (c) { return c.status === 'OPERATIONAL'; });
+      return fetch(SUMMARY).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (s) {
+          var up = s && s.page && s.page.status === 'UP';
+          setState(allOk && up ? '所有系统运行中' : '部分服务异常', allOk && up);
+        }).catch(function () { setState(allOk ? '所有系统运行中' : '部分服务异常', allOk); });
+    })
+    .catch(function () {
+      list.innerHTML = '<li><span>状态获取失败，<a href="' + PAGE + '" target="_blank" rel="noopener">点此查看状态页</a></span></li>';
+      setState('状态获取失败', false);
+    });
+})();
+</script>

@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - master
+  schedule:
+    - cron: '0 4,16 * * *'   # 北京时间每天 12:00 和 00:00
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: pages-deploy
@@ -30,6 +32,26 @@ jobs:
         with:
           fetch-depth: 0
 
+      # ↓↓ 新增：先记录，再构建，保证页面读到最新数据 ↓↓
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Record uptime history
+        run: python record_uptime.py
+
+      - name: Commit history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/uptime-history.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: record uptime history"
+            git push
+          fi
+      # ↑↑ 新增结束 ↑↑
+
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
@@ -49,7 +71,6 @@ jobs:
 
       - name: Build search index
         run: |
-          # 读取仓库根目录的 pagefind.yml（site=public, output_path=public/pagefind, force_language=zh）
           npx --yes pagefind@${{ env.PAGEFIND_VERSION }}
           echo "---- pagefind ----"
           ls public/pagefind | head -15
@@ -70,8 +91,6 @@ jobs:
         run: |
           if [ -z "$KEY" ]; then
             echo "缺少 PAGES_DEPLOY_KEY。"
-            echo "请在 hugo-main -> Settings -> Secrets and variables -> Actions 里添加，"
-            echo "内容为 deploy key 的私钥（YrqSpace.github.io 仓库的 Deploy keys，需勾选 Allow write access）。"
             exit 1
           fi
           echo "deploy key present (length ${#KEY})"

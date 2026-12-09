@@ -1048,3 +1048,27 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   }, 5000);
 })();
 </script>
+
+<script>
+(function () {
+  var STATE = 'https://tinky.instatus.com/v3/summary.json';
+  var PAGE = 'https://tinky.instatus.com/zh';
+
+  fetch(STATE, { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      // UP = 一切正常，其余（HASISSUES / UNDERMAINTENANCE）视为异常
+      if (!d || !d.page || d.page.status === 'UP') return;
+      if (document.getElementById('ds-bar')) return;
+
+      var bar = document.createElement('div');
+      bar.id = 'ds-bar';
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#c62828;color:#fff;padding:12px 18px;text-align:center;font-size:15px;box-shadow:0 -2px 12px rgba(0,0,0,.25)';
+      bar.innerHTML = '服务可能出现异常，<a href="' + PAGE +
+        '" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline;font-weight:700">点击查看状态页 →</a>';
+      document.body.appendChild(bar);
+    })
+    .catch(function () {});
+})();
+</script>
+

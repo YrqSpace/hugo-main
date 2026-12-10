@@ -31,7 +31,7 @@
       <div class="st-h2">页面显示正常但我遇到问题？</div>
       <div class="st-fb-desc">一键提交反馈并附上复现时间，我们会尽快排查核实。</div>
       <div class="st-btns">
-        <a class="st-btn ghost" href="https://tinky.instatus.com/history/1" target="_blank" rel="noopener">系统公告</a>
+        <a class="st-btn ghost" id="st-notice" href="#">系统公告</a>
         <a class="st-btn orange" id="st-fb-btn" href="#">⚡ 快捷反馈</a>
       </div>
     </div>
@@ -67,7 +67,7 @@
 .st-btext{flex:1;min-width:200px}
 .st-btitle{font-size:22px;font-weight:700;line-height:1.3}
 .st-bsub{font-size:15px;color:var(--st-sub);margin-top:5px}
-.st-blink{color:var(--st-sub);font-size:15px;text-decoration:none}
+.st-blink{color:var(--st-sub);font-size:15px;text-decoration:none;cursor:pointer}
 .st-blink:hover{text-decoration:underline}
 .st-brefresh{background:transparent;border:1px solid var(--st-line);color:var(--st-fg);border-radius:22px;padding:9px 18px;font-size:15px;cursor:pointer}
 .st-brefresh:hover{opacity:.7}
@@ -102,7 +102,7 @@
 .st-ev.warn svg{color:var(--deg)}
 .st-fb-desc{font-size:15px;color:var(--st-sub);margin:10px 0 16px;line-height:1.6}
 .st-btns{display:flex;gap:10px;flex-wrap:wrap}
-.st-btn{font-size:15px;padding:9px 18px;border-radius:22px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.st-btn{font-size:15px;padding:9px 18px;border-radius:22px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .st-btn.ghost{background:rgba(127,127,127,.12);color:var(--st-fg);border:1px solid var(--st-line)}
 .st-btn.orange{background:#e8623c;color:#fff;font-weight:700}
 @media(max-width:640px){.st-bottom,.st-grid{grid-template-columns:1fr}.st-banner{padding:18px}.st-h1,.st-btitle{font-size:20px}.st-name,.st-pct{font-size:18px}}
@@ -116,6 +116,7 @@
   var REPO = 'YrqSpace/hugo-main';
   var DAYS = 14;
   var NL = String.fromCharCode(10);
+  var NOTICE_URL = 'https://tinky.instatus.com/history/1';
 
   var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.6 2.6L16 9.2"/></svg>';
   var ICON_DEG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16h.01"/></svg>';
@@ -133,6 +134,31 @@
   };
 
   document.getElementById('st-brefresh').addEventListener('click', function () { location.reload(); });
+
+  var pad2 = function (n) { return String(n).padStart(2, '0'); };
+  var dd = new Date(Date.now() + 8 * 3600 * 1000);
+  var ts = dd.getUTCFullYear() + '-' + pad2(dd.getUTCMonth() + 1) + '-' + pad2(dd.getUTCDate()) +
+           ' ' + pad2(dd.getUTCHours()) + ':' + pad2(dd.getUTCMinutes()) + ':' + pad2(dd.getUTCSeconds()) + ' (UTC+8)';
+  var body = [
+    '## 问题描述', '（请填写你遇到了什么,如果可以,请附上截图）', '',
+    '## 复现步骤', '1. ', '2. ', '',
+    '## 环境信息（自动生成）',
+    '- 复现时间：' + ts,
+    '- 页面地址：' + location.href,
+    '- 浏览器：' + navigator.userAgent,
+    '- 屏幕分辨率：' + screen.width + 'x' + screen.height
+  ].join(NL);
+  var feedbackUrl = 'https://github.com/' + REPO + '/issues/new' +
+    '?title=' + encodeURIComponent('[博客反馈] ' + location.hostname) +
+    '&body=' + encodeURIComponent(body);
+
+  function go(el, url) {
+    el.setAttribute('href', url);
+    el.onclick = function (e) { e.preventDefault(); window.location.href = url; };
+  }
+  go(document.getElementById('st-fb-btn'), feedbackUrl);
+  go(document.getElementById('st-bfb'), feedbackUrl);
+  go(document.getElementById('st-notice'), NOTICE_URL);
 
   function toState(s) {
     if (s === 'OPERATIONAL') return 'ok';
@@ -199,24 +225,6 @@
           return '<div class="st-ev warn">' + ICON_DEG + '<span>' + n.name + '</span></div>';
         }).join('')
       : '<div class="st-ev">' + ICON_OK + '<span>近 14 天内各项核心服务平稳运行，无异常或维护记录。</span></div>';
-
-    var d = new Date(Date.now() + 8 * 3600 * 1000);
-    var ts = d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()) +
-             ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds()) + ' (UTC+8)';
-    var body = [
-      '## 问题描述', '（请填写你遇到了什么,如果可以,请附上截图）', '',
-      '## 复现步骤', '1. ', '2. ', '',
-      '## 环境信息（自动生成）',
-      '- 复现时间：' + ts,
-      '- 页面地址：' + location.href,
-      '- 浏览器：' + navigator.userAgent,
-      '- 屏幕分辨率：' + screen.width + 'x' + screen.height
-    ].join(NL);
-    var feedbackUrl = 'https://github.com/' + REPO + '/issues/new' +
-      '?title=' + encodeURIComponent('[博客反馈] ' + location.hostname) +
-      '&body=' + encodeURIComponent(body);
-    document.getElementById('st-fb-btn').href = feedbackUrl;
-    document.getElementById('st-bfb').href = feedbackUrl;
   }).catch(function () {
     document.getElementById('st-grid').innerHTML =
       '<div class="st-card">状态获取失败，<a href="https://tinky.instatus.com/zh" target="_blank" rel="noopener">点此查看状态页</a></div>';

@@ -79,11 +79,11 @@
 .st-line1{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
 .st-name{font-weight:700;font-size:19px;color:var(--st-fg)}
 .st-tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:4px 14px;border-radius:20px;font-weight:600}
-.st-tag i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.t-ok{background:rgba(34,197,94,.13);color:var(--ok)}.t-ok i{background:var(--ok)}
-.t-deg{background:rgba(234,179,8,.15);color:var(--deg)}.t-deg i{background:var(--deg)}
-.t-maint{background:rgba(59,130,246,.14);color:var(--maint)}.t-maint i{background:var(--maint)}
-.t-bad{background:rgba(239,68,68,.13);color:var(--bad)}.t-bad i{background:var(--bad)}
+.st-tag svg{width:16px;height:16px;display:block;flex:none}
+.t-ok{background:rgba(34,197,94,.13);color:var(--ok)}
+.t-deg{background:rgba(234,179,8,.15);color:var(--deg)}
+.t-maint{background:rgba(59,130,246,.14);color:var(--maint)}
+.t-bad{background:rgba(239,68,68,.13);color:var(--bad)}
 .st-pct{margin-left:auto;text-align:right;font-weight:700;font-size:19px;line-height:1.1;color:var(--ok)}
 .st-pct small{display:block;font-weight:400;font-size:13px;color:var(--st-sub);margin-top:4px}
 .st-desc{font-size:15px;color:var(--st-sub);margin:10px 0 16px}
@@ -95,7 +95,8 @@
 .st-h2{font-weight:700;font-size:17px;color:var(--st-fg)}
 .st-h2 small{font-weight:400;font-size:13px;color:var(--st-sub);margin-left:6px}
 .st-ev{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:15px;color:var(--st-fg)}
-.st-ev i{width:11px;height:11px;border-radius:50%;flex:none}
+.st-ev svg{width:16px;height:16px;display:block;flex:none;color:var(--ok)}
+.st-ev.warn svg{color:var(--deg)}
 .st-fb-desc{font-size:15px;color:var(--st-sub);margin:10px 0 16px;line-height:1.6}
 .st-btns{display:flex;gap:10px;flex-wrap:wrap}
 .st-btn{font-size:15px;padding:9px 18px;border-radius:22px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -113,10 +114,20 @@
   var DAYS = 14;
   var NL = String.fromCharCode(10);
 
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.6 2.6L16 9.2"/></svg>';
+  var ICON_DEG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16h.01"/></svg>';
+  var ICON_MAINT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>';
+  var ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>';
+
   var BLOG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.875 6.27a2.225 2.225 0 0 1 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98h-.033"/><path d="M10 8h4"/><path d="M12 8v8"/></svg>';
   var COMMENT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M22 22a2 2 0 0 0 -2 -2h-2a2 2 0 0 0 -2 2"/><path d="M12.454 19.97a9.9 9.9 0 0 1 -4.754 -.97l-4.7 1l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c1.667 1.423 2.596 3.294 2.747 5.216"/></svg>';
   var ICONS = { 'tinky.eu.cc': BLOG, 'say.tinky.eu.cc': COMMENT };
-  var LABEL = { ok:['运行正常','t-ok'], deg:['性能下降','t-deg'], maint:['维护中','t-maint'], bad:['服务异常','t-bad'] };
+  var LABEL = {
+    ok:['运行正常','t-ok',ICON_OK],
+    deg:['性能下降','t-deg',ICON_DEG],
+    maint:['维护中','t-maint',ICON_MAINT],
+    bad:['服务异常','t-bad',ICON_BAD]
+  };
 
   document.getElementById('st-brefresh').addEventListener('click', function () { location.reload(); });
 
@@ -169,7 +180,7 @@
       return '<div class="st-card">' +
         '<div class="st-line1">' + ico +
         '<span class="st-name">' + c.name + '</span>' +
-        '<span class="st-tag ' + lb[1] + '"><i></i>' + lb[0] + '</span>' +
+        '<span class="st-tag ' + lb[1] + '">' + lb[2] + lb[0] + '</span>' +
         '<span class="st-pct">' + pct + '%<small>已监测 ' + dates.length + ' 天</small></span>' +
         '</div>' +
         '<div class="st-desc">当前状态来自状态页实时接口 · 历史每日采样</div>' +
@@ -182,9 +193,9 @@
       .concat(summary && summary.recentlyResolvedIncidents || []);
     document.getElementById('st-events').innerHTML = notes.length
       ? notes.slice(0, 5).map(function (n) {
-          return '<div class="st-ev"><i class="lg-deg"></i><span>' + n.name + '</span></div>';
+          return '<div class="st-ev warn">' + ICON_DEG + '<span>' + n.name + '</span></div>';
         }).join('')
-      : '<div class="st-ev"><i class="lg-ok"></i><span>近 14 天内各项核心服务平稳运行，无异常或维护记录。</span></div>';
+      : '<div class="st-ev">' + ICON_OK + '<span>近 14 天内各项核心服务平稳运行，无异常或维护记录。</span></div>';
 
     var d = new Date(Date.now() + 8 * 3600 * 1000);
     var ts = d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()) +

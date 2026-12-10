@@ -210,6 +210,8 @@ menu:
         - identifier: more
           name: 更多
           weight: 5
+          params:
+              icon: dots
         - identifier: status
           parent: more
           name: 服务状态

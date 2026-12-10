@@ -141,9 +141,5 @@
       if(expanding)openSub(li);else closeSub(li);
     });
   });
-  Array.prototype.forEach.call(root.querySelectorAll('.ns-sub[aria-current]'),function(li){
-    var t=root.querySelector('.ns-toggle[data-open="'+li.getAttribute('data-parent')+'"]');
-    if(t){t.setAttribute('aria-expanded','true');li.style.display='block'}
-  });
 })();
 </script>

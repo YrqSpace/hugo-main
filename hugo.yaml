@@ -207,12 +207,17 @@ menu:
           params:
               icon: train
               newTab: true
+        - identifier: more
+          name: 更多
+          weight: 5
         - identifier: status
+          parent: more
           name: 服务状态
           url: /status/
-          weight: 6
+          weight: 2
           params:
-                icon: graph
+              icon: graph
+
 
 
 

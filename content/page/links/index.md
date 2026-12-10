@@ -1,5 +1,9 @@
 ---
 title: "友情链接"
+menu:
+    main:
+        parent: more
+        weight: 1
 links:
   - title: GitHub
     description: 全球最大的代码托管与协作开发平台
@@ -36,14 +40,10 @@ links:
     description: 一个相互包容的个人博客俱乐部，让博主们能够在这里共同进步。
     website: https://www.blogsclub.org/
     image: blogsclub.jpg
-menu:
-    main: 
-        weight: -50
-        params:
-            icon: link
-
 comments: false
 ---
+
+
 <div class="fl-card">
   <div class="fl-hd"><i></i><h3>本站信息</h3><span>Copy &amp; paste</span></div>
   <div class="fl-info" id="fl-info">

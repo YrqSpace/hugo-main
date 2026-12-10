@@ -1,4 +1,14 @@
 <div class="st-page">
+  <div class="st-banner">
+    <span class="st-bmark" id="st-bmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+    <div class="st-btext">
+      <div class="st-btitle" id="st-btitle">正在获取状态…</div>
+      <div class="st-bsub" id="st-bsub"></div>
+    </div>
+    <a class="st-blink" id="st-bfb" href="#">遇到问题？快捷反馈</a>
+    <button type="button" class="st-brefresh" id="st-brefresh">⟳ 刷新</button>
+  </div>
+
   <div class="st-top">
     <div class="st-h1">各服务运行状态</div>
     <div class="st-legend">
@@ -9,7 +19,9 @@
       <span><i class="lg-none"></i>无记录</span>
     </div>
   </div>
+
   <div class="st-grid" id="st-grid"></div>
+
   <div class="st-bottom">
     <div class="st-card st-event">
       <div class="st-h2">近期维护与事件记录 <small>近 14 天</small></div>
@@ -27,45 +39,69 @@
 </div>
 
 <style>
-.st-page{--ok:#16a34a;--deg:#eab308;--maint:#3b82f6;--bad:#ef4444;--none:var(--border-color,#e5e7eb);--sub:var(--text-color-subtle,#6b7280);color:var(--text-color,#1f2937);margin:1.5rem 0;font-size:1.05rem;line-height:1.6}
+.st-page{
+  --st-fg:#1f2937; --st-sub:#6b7280; --st-card:#ffffff;
+  --st-line:#e5e7eb; --st-none:#d1d5db; --st-bmark:#16a34a;
+  --ok:#16a34a; --deg:#ca8a04; --maint:#2563eb; --bad:#dc2626;
+  color:var(--st-fg); margin:1.5rem 0; font-size:1.05rem; line-height:1.6;
+}
+[data-scheme="dark"] .st-page{
+  --st-fg:#e8eaed; --st-sub:#9aa4ae; --st-card:#1c1f23;
+  --st-line:#2b3036; --st-none:#343a40; --st-bmark:#34d399;
+  --ok:#34d399; --deg:#facc15; --maint:#60a5fa; --bad:#f87171;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-scheme="light"]) .st-page{
+    --st-fg:#e8eaed; --st-sub:#9aa4ae; --st-card:#1c1f23;
+    --st-line:#2b3036; --st-none:#343a40; --st-bmark:#34d399;
+    --ok:#34d399; --deg:#facc15; --maint:#60a5fa; --bad:#f87171;
+  }
+}
+.st-banner{display:flex;align-items:center;gap:16px;background:var(--st-card);border:1px solid var(--st-line);border-radius:12px;padding:18px 24px;margin-bottom:22px;flex-wrap:wrap}
+.st-bmark{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;border:2px solid var(--st-bmark);color:var(--st-bmark);transition:all .3s}
+.st-bmark svg{width:22px;height:22px;display:block}
+.st-bmark.bad{border-color:var(--bad);color:var(--bad)}
+.st-btext{flex:1;min-width:200px}
+.st-btitle{font-size:1.4rem;font-weight:700;line-height:1.3}
+.st-bsub{font-size:1rem;color:var(--st-sub);margin-top:4px}
+.st-blink{color:var(--st-sub);font-size:1rem;text-decoration:none}
+.st-blink:hover{text-decoration:underline}
+.st-brefresh{background:transparent;border:1px solid var(--st-line);color:var(--st-fg);border-radius:20px;padding:8px 16px;font-size:1rem;cursor:pointer}
+.st-brefresh:hover{opacity:.7}
 .st-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .st-h1{font-size:1.4rem;font-weight:700}
-.st-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:1rem;color:var(--sub)}
+.st-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:1rem;color:var(--st-sub)}
 .st-legend span{display:inline-flex;align-items:center;gap:6px}
 .st-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.lg-ok{background:var(--ok)}.lg-deg{background:var(--deg)}.lg-maint{background:var(--maint)}.lg-bad{background:var(--bad)}.lg-none{background:#9ca3af}
+.lg-ok{background:var(--ok)}.lg-deg{background:var(--deg)}.lg-maint{background:var(--maint)}.lg-bad{background:var(--bad)}.lg-none{background:var(--st-none)}
 .st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-.st-card{background:var(--card-bg,transparent);border:1px solid var(--border-color,#e5e7eb);border-radius:12px;padding:20px 22px}
+.st-card{background:var(--st-card);border:1px solid var(--st-line);border-radius:12px;padding:20px 22px}
 .st-line1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.st-name{font-weight:700;font-size:1.2rem}
+.st-name{font-weight:700;font-size:1.2rem;color:var(--st-fg)}
 .st-tag{display:inline-flex;align-items:center;gap:6px;font-size:1rem;padding:3px 12px;border-radius:20px;font-weight:600}
 .st-tag i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.t-ok{background:rgba(22,163,74,.12);color:#15803d}.t-ok i{background:var(--ok)}
-.t-deg{background:rgba(234,179,8,.15);color:#a16207}.t-deg i{background:var(--deg)}
-.t-maint{background:rgba(59,130,246,.13);color:#2563eb}.t-maint i{background:var(--maint)}
-.t-bad{background:rgba(239,68,68,.12);color:#dc2626}.t-bad i{background:var(--bad)}
-[data-scheme="dark"] .t-ok,[data-scheme="dark"] .st-pct{color:#4ade80}
-[data-scheme="dark"] .t-deg{color:#facc15}
-[data-scheme="dark"] .t-maint{color:#93c5fd}
-[data-scheme="dark"] .t-bad{color:#f87171}
-.st-pct{margin-left:auto;text-align:right;font-weight:700;font-size:1.2rem;line-height:1.1;color:#15803d}
-.st-pct small{display:block;font-weight:400;font-size:.95rem;color:var(--sub);margin-top:3px}
-.st-desc{font-size:1rem;color:var(--sub);margin:9px 0 16px}
+.t-ok{background:rgba(34,197,94,.13);color:var(--ok)}.t-ok i{background:var(--ok)}
+.t-deg{background:rgba(234,179,8,.15);color:var(--deg)}.t-deg i{background:var(--deg)}
+.t-maint{background:rgba(59,130,246,.14);color:var(--maint)}.t-maint i{background:var(--maint)}
+.t-bad{background:rgba(239,68,68,.13);color:var(--bad)}.t-bad i{background:var(--bad)}
+.st-pct{margin-left:auto;text-align:right;font-weight:700;font-size:1.2rem;line-height:1.1;color:var(--ok)}
+.st-pct small{display:block;font-weight:400;font-size:.95rem;color:var(--st-sub);margin-top:3px}
+.st-desc{font-size:1rem;color:var(--st-sub);margin:9px 0 16px}
 .st-bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
 .st-bars i{height:24px;border-radius:3px;display:block}
-.b-ok{background:var(--ok)}.b-deg{background:var(--deg)}.b-maint{background:var(--maint)}.b-bad{background:var(--bad)}.b-none{background:var(--none)}
-.st-axis{display:flex;justify-content:space-between;color:var(--sub);font-size:.95rem;margin-top:9px}
+.b-ok{background:var(--ok)}.b-deg{background:var(--deg)}.b-maint{background:var(--maint)}.b-bad{background:var(--bad)}.b-none{background:var(--st-none)}
+.st-axis{display:flex;justify-content:space-between;color:var(--st-sub);font-size:.95rem;margin-top:9px}
 .st-bottom{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-top:16px}
-.st-h2{font-weight:700;font-size:1.15rem}
-.st-h2 small{font-weight:400;font-size:.95rem;color:var(--sub);margin-left:6px}
-.st-ev{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:1rem}
+.st-h2{font-weight:700;font-size:1.15rem;color:var(--st-fg)}
+.st-h2 small{font-weight:400;font-size:.95rem;color:var(--st-sub);margin-left:6px}
+.st-ev{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:1rem;color:var(--st-fg)}
 .st-ev i{width:10px;height:10px;border-radius:50%;flex:none}
-.st-fb-desc{font-size:1rem;color:var(--sub);margin:9px 0 16px;line-height:1.6}
+.st-fb-desc{font-size:1rem;color:var(--st-sub);margin:9px 0 16px;line-height:1.6}
 .st-btns{display:flex;gap:10px;flex-wrap:wrap}
 .st-btn{font-size:1rem;padding:8px 16px;border-radius:20px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.st-btn.ghost{background:rgba(127,127,127,.12);color:var(--text-color,#1f2937);border:1px solid var(--border-color,#e5e7eb)}
+.st-btn.ghost{background:rgba(127,127,127,.12);color:var(--st-fg);border:1px solid var(--st-line)}
 .st-btn.orange{background:#e8623c;color:#fff;font-weight:700}
-@media(max-width:640px){.st-bottom{grid-template-columns:1fr}.st-grid{grid-template-columns:1fr}.st-h1{font-size:1.25rem}}
+@media(max-width:640px){.st-bottom,.st-grid{grid-template-columns:1fr}.st-banner{padding:16px}.st-h1{font-size:1.25rem}}
 </style>
 
 <script>
@@ -81,6 +117,8 @@
   var COMMENT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M22 22a2 2 0 0 0 -2 -2h-2a2 2 0 0 0 -2 2"/><path d="M12.454 19.97a9.9 9.9 0 0 1 -4.754 -.97l-4.7 1l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c1.667 1.423 2.596 3.294 2.747 5.216"/></svg>';
   var ICONS = { 'tinky.eu.cc': BLOG, 'say.tinky.eu.cc': COMMENT };
   var LABEL = { ok:['运行正常','t-ok'], deg:['性能下降','t-deg'], maint:['维护中','t-maint'], bad:['服务异常','t-bad'] };
+
+  document.getElementById('st-brefresh').addEventListener('click', function () { location.reload(); });
 
   function toState(s) {
     if (s === 'OPERATIONAL') return 'ok';
@@ -104,6 +142,20 @@
     var items = (res[0].components || []).filter(function (c) { return !c.children || !c.children.length; });
     var summary = res[1], hist = res[2];
 
+    var okCount = items.filter(function (c) { return c.status === 'OPERATIONAL'; }).length;
+    var allOk = okCount === items.length;
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    var now = new Date(Date.now() + 8 * 3600 * 1000);
+    document.getElementById('st-btitle').textContent = allOk ? '所有系统运行正常' : '部分服务异常';
+    document.getElementById('st-bsub').textContent = okCount + '/' + items.length + ' 正常 · 更新于 ' +
+      p2(now.getUTCMonth() + 1) + '/' + p2(now.getUTCDate()) + ' ' +
+      p2(now.getUTCHours()) + ':' + p2(now.getUTCMinutes()) + '（北京时间）';
+    var bmark = document.getElementById('st-bmark');
+    bmark.className = allOk ? 'st-bmark' : 'st-bmark bad';
+    bmark.innerHTML = allOk
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
     document.getElementById('st-grid').innerHTML = items.map(function (c) {
       var st = toState(c.status);
       var lb = LABEL[st];
@@ -113,7 +165,7 @@
         dates.map(function (d) { return '<i class="b-' + norm(vals[d]) + '"></i>'; }).join('');
       var good = dates.filter(function (d) { return norm(vals[d]) === 'ok'; }).length;
       var pct = dates.length ? (good / dates.length * 100).toFixed(1) : '100.0';
-      var ico = '<span style="width:24px;height:24px;display:inline-flex;color:var(--text-color-subtle);flex:none">' + (ICONS[c.name] || BLOG) + '</span>';
+      var ico = '<span style="width:24px;height:24px;display:inline-flex;color:var(--st-sub);flex:none">' + (ICONS[c.name] || BLOG) + '</span>';
       return '<div class="st-card">' +
         '<div class="st-line1">' + ico +
         '<span class="st-name">' + c.name + '</span>' +
@@ -134,10 +186,9 @@
         }).join('')
       : '<div class="st-ev"><i class="lg-ok"></i><span>近 14 天内各项核心服务平稳运行，无异常或维护记录。</span></div>';
 
-    var pad = function (n) { return String(n).padStart(2, '0'); };
     var d = new Date(Date.now() + 8 * 3600 * 1000);
-    var ts = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) +
-             ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + ' (UTC+8)';
+    var ts = d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()) +
+             ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds()) + ' (UTC+8)';
     var body = [
       '## 问题描述', '（请填写你遇到了什么，最好附上截图）', '',
       '## 复现步骤', '1. ', '2. ', '',
@@ -147,10 +198,11 @@
       '- 浏览器：' + navigator.userAgent,
       '- 屏幕分辨率：' + screen.width + 'x' + screen.height
     ].join(NL);
-    document.getElementById('st-fb-btn').href =
-      'https://github.com/' + REPO + '/issues/new' +
+    var feedbackUrl = 'https://github.com/' + REPO + '/issues/new' +
       '?title=' + encodeURIComponent('[博客反馈] ' + location.hostname) +
       '&body=' + encodeURIComponent(body);
+    document.getElementById('st-fb-btn').href = feedbackUrl;
+    document.getElementById('st-bfb').href = feedbackUrl;
   }).catch(function () {
     document.getElementById('st-grid').innerHTML =
       '<div class="st-card">状态获取失败，<a href="https://tinky.instatus.com/zh" target="_blank" rel="noopener">点此查看状态页</a></div>';

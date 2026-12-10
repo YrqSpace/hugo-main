@@ -1,40 +1,69 @@
-<div class="ds-status">
-  <div class="ds-head">
-    <span class="ds-badge ds-badge-lg" id="ds-mark" aria-hidden="true"></span>
-    <span class="ds-title" id="ds-title">正在获取状态…</span>
-    <a class="ds-more" href="https://tinky.instatus.com/zh" target="_blank" rel="noopener">状态页 ↗</a>
+<div class="st-page">
+  <div class="st-top">
+    <div class="st-h1">各服务运行状态</div>
+    <div class="st-legend">
+      <span><i class="lg-ok"></i>正常</span>
+      <span><i class="lg-deg"></i>性能下降</span>
+      <span><i class="lg-maint"></i>维护中</span>
+      <span><i class="lg-bad"></i>异常</span>
+      <span><i class="lg-none"></i>无记录</span>
+    </div>
   </div>
-  <ul class="ds-list" id="ds-list"></ul>
-  <div class="ds-axis"><span>90 天前</span><span>今天</span></div>
+  <div class="st-grid" id="st-grid"></div>
+  <div class="st-bottom">
+    <div class="st-card st-event">
+      <div class="st-h2">近期维护与事件记录 <small>近 14 天</small></div>
+      <div id="st-events"></div>
+    </div>
+    <div class="st-card st-fb">
+      <div class="st-h2">页面显示正常但我遇到问题？</div>
+      <div class="st-fb-desc">一键提交反馈并附上复现时间，我们会尽快排查核实。</div>
+      <div class="st-btns">
+        <a class="st-btn ghost" href="https://tinky.instatus.com/history/1" target="_blank" rel="noopener">系统公告</a>
+        <a class="st-btn orange" id="st-fb-btn" href="#">⚡ 快捷反馈</a>
+      </div>
+    </div>
+  </div>
 </div>
 
 <style>
-.ds-status{--ds-ok:#1a7f37;--ds-bad:#c62828;--ds-idle:#6b7280;--ds-fg:var(--text-color,#333);--ds-sub:var(--text-color-subtle,#666);--ds-bg:var(--card-bg,transparent);--ds-line:var(--border-color,#e5e5e5);color:var(--ds-fg);border:1px solid var(--ds-line);border-radius:10px;padding:20px 22px;margin:1.5rem 0;font-size:1.25rem;line-height:1.6}
-[data-scheme="dark"] .ds-status{--ds-fg:#e8e8e8;--ds-sub:#bbb;--ds-line:#333}
-@media (prefers-color-scheme:dark){.ds-status:not([data-scheme="light"]){--ds-fg:#e8e8e8;--ds-sub:#bbb;--ds-line:#333}}
-.ds-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:700;font-size:1.4rem}
-.ds-badge{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--ds-idle);color:#fff}
-.ds-badge svg{width:14px;height:14px;display:block}
-.ds-badge-lg{width:28px;height:28px}
-.ds-badge-lg svg{width:17px;height:17px}
-.ds-badge.ok{background:var(--ds-ok)}
-.ds-badge.bad{background:var(--ds-bad)}
-.ds-title{flex:1}
-.ds-more{color:var(--ds-sub);font-weight:400;text-decoration:none;font-size:1.05rem}
-.ds-more:hover{text-decoration:underline}
-.ds-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.ds-list li{padding:13px 15px;border:1px solid var(--ds-line);border-radius:8px;background:var(--ds-bg)}
-.ds-row{display:flex;align-items:center;gap:12px}
-.ds-ico{width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ds-sub)}
-.ds-ico svg{width:18px;height:18px;display:block}
-.ds-name{font-weight:600}
-.ds-pct{margin-left:auto;color:var(--ds-ok);font-size:1.1rem;white-space:nowrap}
-.ds-pct.bad{color:var(--ds-bad)}
-.ds-bars{display:grid;grid-template-columns:repeat(90,minmax(2px,1fr));gap:2px;margin-top:10px}
-.ds-bars i{height:24px;border-radius:2px;background:var(--ds-ok);opacity:.9}
-.ds-bars i.bad{background:var(--ds-bad)}
-.ds-bars i.none{background:var(--ds-line);opacity:.4}
-.ds-axis{display:flex;justify-content:space-between;color:var(--ds-sub);font-size:1rem;margin-top:8px}
+.st-page{--ok:#2ecc71;--deg:#eab308;--maint:#3b82f6;--bad:#ef4444;--none:#2b3036;--fg:var(--text-color,#e8e8e8);--sub:var(--text-color-subtle,#8b98a5);--card:var(--card-background,#1c1f23);--line:var(--border-color,#2b3036);color:var(--fg);margin:1.5rem 0;font-size:1rem;line-height:1.6}
+[data-scheme="dark"] .st-page{--fg:#e8e8e8;--sub:#8b98a5;--card:#1c1f23;--line:#2b3036}
+@media (prefers-color-scheme:dark){.st-page:not([data-scheme="light"]){--fg:#e8e8e8;--sub:#8b98a5;--card:#1c1f23;--line:#2b3036}}
+.st-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.st-h1{font-size:1.25rem;font-weight:700}
+.st-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--sub)}
+.st-legend span{display:inline-flex;align-items:center;gap:5px}
+.st-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lg-ok{background:var(--ok)}.lg-deg{background:var(--deg)}.lg-maint{background:var(--maint)}.lg-bad{background:var(--bad)}.lg-none{background:#3a3f45}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.st-line1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.st-name{font-weight:700;font-size:1.05rem}
+.st-tag{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;padding:2px 9px;border-radius:20px;font-weight:600}
+.st-tag i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.t-ok{background:rgba(46,204,113,.12);color:#4fd18b}.t-ok i{background:var(--ok)}
+.t-deg{background:rgba(234,179,8,.13);color:#e9c94c}.t-deg i{background:var(--deg)}
+.t-maint{background:rgba(59,130,246,.13);color:#7cb0fb}.t-maint i{background:var(--maint)}
+.t-bad{background:rgba(239,68,68,.13);color:#f27777}.t-bad i{background:var(--bad)}
+.st-pct{margin-left:auto;text-align:right;font-weight:700;font-size:1.05rem;line-height:1.1}
+.st-pct small{display:block;font-weight:400;font-size:.72rem;color:var(--sub);margin-top:2px}
+.st-desc{font-size:.8rem;color:var(--sub);margin:7px 0 14px}
+.st-bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
+.st-bars i{height:20px;border-radius:3px;display:block}
+.b-ok{background:var(--ok)}.b-deg{background:var(--deg)}.b-maint{background:var(--maint)}.b-bad{background:var(--bad)}.b-none{background:var(--none)}
+.st-axis{display:flex;justify-content:space-between;color:var(--sub);font-size:.72rem;margin-top:7px}
+.st-bottom{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;margin-top:14px}
+.st-h2{font-weight:700;font-size:1rem}
+.st-h2 small{font-weight:400;font-size:.72rem;color:var(--sub);margin-left:6px}
+.st-ev{display:flex;align-items:center;gap:9px;margin-top:16px;color:var(--fg);font-size:.85rem}
+.st-ev i{width:9px;height:9px;border-radius:50%;flex:none}
+.st-fb-desc{font-size:.8rem;color:var(--sub);margin:8px 0 14px;line-height:1.5}
+.st-btns{display:flex;gap:8px;flex-wrap:wrap}
+.st-btn{font-size:.8rem;padding:7px 14px;border-radius:20px;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.st-btn.ghost{background:#252b32;color:#cfd8e0;border:1px solid #38424b}
+.st-btn.orange{background:#e8623c;color:#fff;font-weight:700}
+@media(max-width:640px){.st-bottom{grid-template-columns:1fr}}
 </style>
 
 <script>
@@ -42,47 +71,27 @@
   var API = 'https://tinky.instatus.com/v3/components.json';
   var SUMMARY = 'https://tinky.instatus.com/v3/summary.json';
   var HISTORY = '/uptime-history.json';
-  var PAGE = 'https://tinky.instatus.com/zh';
-  var DAYS = 90;
+  var REPO = 'YrqSpace/hugo-main';
+  var DAYS = 14;
+  var NL = String.fromCharCode(10);
 
-  var BLOG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.875 6.27a2.225 2.225 0 0 1 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98h-.033" /><path d="M10 8h4" /><path d="M12 8v8" /></svg>';
-  var COMMENT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M22 22a2 2 0 0 0 -2 -2h-2a2 2 0 0 0 -2 2" /><path d="M12.454 19.97a9.9 9.9 0 0 1 -4.754 -.97l-4.7 1l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c1.667 1.423 2.596 3.294 2.747 5.216" /></svg>';
+  var BLOG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.875 6.27a2.225 2.225 0 0 1 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98h-.033"/><path d="M10 8h4"/><path d="M12 8v8"/></svg>';
+  var COMMENT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M22 22a2 2 0 0 0 -2 -2h-2a2 2 0 0 0 -2 2"/><path d="M12.454 19.97a9.9 9.9 0 0 1 -4.754 -.97l-4.7 1l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c1.667 1.423 2.596 3.294 2.747 5.216"/></svg>';
   var ICONS = { 'tinky.eu.cc': BLOG, 'say.tinky.eu.cc': COMMENT };
+  var LABEL = { ok:['运行正常','t-ok'], deg:['性能下降','t-deg'], maint:['维护中','t-maint'], bad:['服务异常','t-bad'] };
 
-  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-  var CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-
-  var list = document.getElementById('ds-list');
-  var mark = document.getElementById('ds-mark');
-  var title = document.getElementById('ds-title');
-
-  function badge(ok, big) {
-    return '<span class="ds-badge' + (big ? ' ds-badge-lg' : '') + ' ' + (ok ? 'ok' : 'bad') + '">' + (ok ? CHECK : CROSS) + '</span>';
+  function toState(s) {
+    if (s === 'OPERATIONAL') return 'ok';
+    if (s === 'DEGRADEDPERFORMANCE') return 'deg';
+    if (s === 'UNDERMAINTENANCE') return 'maint';
+    return 'bad';
   }
-  function setMark(ok) {
-    mark.className = 'ds-badge ds-badge-lg ' + (ok ? 'ok' : 'bad');
-    mark.innerHTML = ok ? CHECK : CROSS;
-  }
+  function norm(v) { return v === true ? 'ok' : v === false ? 'bad' : (v || 'none'); }
   function getJSON(url) {
     return fetch(url, {cache:'no-store'}).then(function (r) {
       if (!r.ok) throw 0;
       return r.json();
     });
-  }
-  function barsFor(name, hist) {
-    var dates = Object.keys(hist[name] || {}).sort().slice(-DAYS);
-    var pad = new Array(DAYS - dates.length + 1).join('<i class="none"></i>');
-    return pad + dates.map(function (d) {
-      return '<i class="' + (hist[name][d] ? '' : 'bad') + '"></i>';
-    }).join('');
-  }
-  function pctFor(name, hist, okNow) {
-    var vals = hist[name] || {};
-    var ds = Object.keys(vals);
-    if (!ds.length) return okNow ? '100.0% 正常运行时间' : '当前异常';
-    var good = ds.filter(function (d) { return vals[d]; }).length;
-    var p = (good / ds.length * 100).toFixed(1);
-    return p + '% 正常运行时间';
   }
 
   Promise.all([
@@ -90,30 +99,59 @@
     getJSON(SUMMARY).catch(function () { return null; }),
     getJSON(HISTORY).catch(function () { return {}; })
   ]).then(function (res) {
-    var comps = res[0], summary = res[1], hist = res[2];
-    var items = (comps.components || []).filter(function (c) { return !c.children || !c.children.length; });
+    var items = (res[0].components || []).filter(function (c) { return !c.children || !c.children.length; });
+    var summary = res[1], hist = res[2];
 
-    list.innerHTML = items.map(function (c) {
-      var ok = c.status === 'OPERATIONAL';
-      var ico = '<span class="ds-ico">' + (ICONS[c.name] || BLOG) + '</span>';
-      return '<li>' +
-        '<div class="ds-row">' + ico + badge(ok) +
-        '<span class="ds-name">' + c.name + '</span>' +
-        '<span class="ds-pct' + (ok ? '' : ' bad') + '">' + pctFor(c.name, hist, ok) + '</span>' +
+    document.getElementById('st-grid').innerHTML = items.map(function (c) {
+      var st = toState(c.status);
+      var lb = LABEL[st];
+      var vals = hist[c.name] || {};
+      var dates = Object.keys(vals).sort().slice(-DAYS);
+      var bars = new Array(DAYS - dates.length + 1).join('<i class="b-none"></i>') +
+        dates.map(function (d) { return '<i class="b-' + norm(vals[d]) + '"></i>'; }).join('');
+      var good = dates.filter(function (d) { return norm(vals[d]) === 'ok'; }).length;
+      var pct = dates.length ? (good / dates.length * 100).toFixed(1) : '100.0';
+      var ico = '<span style="width:24px;height:24px;display:inline-flex;color:var(--sub);flex:none">' + (ICONS[c.name] || BLOG) + '</span>';
+      return '<div class="st-card">' +
+        '<div class="st-line1">' + ico +
+        '<span class="st-name">' + c.name + '</span>' +
+        '<span class="st-tag ' + lb[1] + '"><i></i>' + lb[0] + '</span>' +
+        '<span class="st-pct">' + pct + '%<small>已监测 ' + dates.length + ' 天</small></span>' +
         '</div>' +
-        '<div class="ds-bars">' + barsFor(c.name, hist) + '</div>' +
-        '</li>';
-    }).join('') || '<li>暂无监控项</li>';
+        '<div class="st-desc">当前状态来自状态页实时接口 · 历史每日采样</div>' +
+        '<div class="st-bars">' + bars + '</div>' +
+        '<div class="st-axis"><span>14 天前</span><span>今天</span></div>' +
+        '</div>';
+    }).join('') || '<div class="st-card">暂无监控项</div>';
 
-    var allOk = items.every(function (c) { return c.status === 'OPERATIONAL'; });
-    var up = summary && summary.page && summary.page.status === 'UP';
-    title.textContent = allOk && up ? '所有系统运行中' : '部分服务异常';
-    setMark(allOk && up);
+    var notes = (summary && summary.activeIncidents || [])
+      .concat(summary && summary.recentlyResolvedIncidents || []);
+    document.getElementById('st-events').innerHTML = notes.length
+      ? notes.slice(0, 5).map(function (n) {
+          return '<div class="st-ev"><i class="lg-deg"></i><span>' + n.name + '</span></div>';
+        }).join('')
+      : '<div class="st-ev"><i class="lg-ok"></i><span>近 14 天内各项核心服务平稳运行，无异常或维护记录。</span></div>';
+
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    var d = new Date(Date.now() + 8 * 3600 * 1000);
+    var ts = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) +
+             ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + ' (UTC+8)';
+    var body = [
+      '## 问题描述', '（请填写你遇到了什么，最好附上截图）', '',
+      '## 复现步骤', '1. ', '2. ', '',
+      '## 环境信息（自动生成，请勿删除）',
+      '- 复现时间：' + ts,
+      '- 页面地址：' + location.href,
+      '- 浏览器：' + navigator.userAgent,
+      '- 屏幕分辨率：' + screen.width + 'x' + screen.height
+    ].join(NL);
+    document.getElementById('st-fb-btn').href =
+      'https://github.com/' + REPO + '/issues/new' +
+      '?title=' + encodeURIComponent('[博客反馈] ' + location.hostname) +
+      '&body=' + encodeURIComponent(body);
   }).catch(function () {
-    list.innerHTML = '<li><span>状态获取失败，<a href="' + PAGE + '" target="_blank" rel="noopener">点此查看状态页</a></span></li>';
-    title.textContent = '状态获取失败';
-    mark.className = 'ds-badge ds-badge-lg bad';
-    mark.innerHTML = CROSS;
+    document.getElementById('st-grid').innerHTML =
+      '<div class="st-card">状态获取失败，<a href="https://tinky.instatus.com/zh" target="_blank" rel="noopener">点此查看状态页</a></div>';
   });
 })();
 </script>

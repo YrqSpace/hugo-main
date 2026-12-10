@@ -4,6 +4,8 @@ menu:
     main:
         parent: more
         weight: 1
+        params:
+            icon: link
 links:
   - title: GitHub
     description: 全球最大的代码托管与协作开发平台

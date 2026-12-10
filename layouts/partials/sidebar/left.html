@@ -46,54 +46,38 @@
     {{- end -}}
 
     <ol class="menu" id="main-menu">
-        <li class="ns-nav">
-            {{ $currentPage := . }}
-            <div class="ns-root" id="ns-root">
-                <div class="ns-viewport">
-                    <div class="ns-page is-current" data-page="0">
-                        {{ $pidx := 0 }}
-                        {{ range .Site.Menus.main }}
-                        {{ $active := or (eq $currentPage.Title .Name) (or ($currentPage.HasMenuCurrent "main" .) ($currentPage.IsMenuCurrent "main" .)) }}
-                        {{ if .Children }}
-                        {{ $pidx = add $pidx 1 }}
-                        <button type="button" class="ns-item ns-parent" data-open="{{ $pidx }}">
-                            {{ $icon := default .Pre .Params.Icon }}
-                            {{ with $icon }}{{ partial "helper/icon" . }}{{ end }}
-                            <span class="ns-name">{{- .Name -}}</span>
-                            <span class="ns-chev">›</span>
-                        </button>
-                        {{ else }}
-                        <a class="ns-item{{ if $active }} current{{ end }}" href="{{ .URL }}"{{ if eq .Params.newTab true }} target="_blank"{{ end }}{{ if $active }} aria-current="page"{{ end }}>
-                            {{ $icon := default .Pre .Params.Icon }}
-                            {{ with $icon }}{{ partial "helper/icon" . }}{{ end }}
-                            <span class="ns-name">{{- .Name -}}</span>
-                        </a>
-                        {{ end }}
-                        {{ end }}
-                    </div>
-
-                    {{ $pidx2 := 0 }}
-                    {{ range .Site.Menus.main }}
-                    {{ if .Children }}
-                    {{ $pidx2 = add $pidx2 1 }}
-                    <div class="ns-page" data-page="{{ $pidx2 }}" inert>
-                        <button type="button" class="ns-back" data-back>‹ 返回</button>
-                        <div class="ns-title">{{ .Name }}</div>
-                        <div class="ns-divider"></div>
-                        {{ range .Children }}
-                        {{ $active := or (eq $currentPage.Title .Name) (or ($currentPage.HasMenuCurrent "main" .) ($currentPage.IsMenuCurrent "main" .)) }}
-                        <a class="ns-item ns-child{{ if $active }} current{{ end }}" href="{{ .URL }}"{{ if eq .Params.newTab true }} target="_blank"{{ end }}{{ if $active }} aria-current="page"{{ end }}>
-                            {{ $icon := default .Pre .Params.Icon }}
-                            {{ with $icon }}{{ partial "helper/icon" . }}{{ end }}
-                            <span class="ns-name">{{- .Name -}}</span>
-                        </a>
-                        {{ end }}
-                    </div>
-                    {{ end }}
-                    {{ end }}
-                </div>
-            </div>
+        {{ $currentPage := . }}
+        {{ range .Site.Menus.main }}
+        {{ $active := or (eq $currentPage.Title .Name) (or ($currentPage.HasMenuCurrent "main" .) ($currentPage.IsMenuCurrent "main" .)) }}
+        {{ if .Children }}
+        {{ $key := .Identifier }}
+        <li>
+            <a href="#" class="ns-toggle" data-open="{{ $key }}" aria-expanded="false">
+                {{ $icon := default .Pre .Params.Icon }}
+                {{ with $icon }}{{ partial "helper/icon" . }}{{ end }}
+                <span>{{- .Name -}}</span><span class="ns-chev">›</span>
+            </a>
         </li>
+        {{ range .Children }}
+        {{ $subActive := or (eq $currentPage.Title .Name) (or ($currentPage.HasMenuCurrent "main" .) ($currentPage.IsMenuCurrent "main" .)) }}
+        <li class="ns-sub" data-parent="{{ $key }}" {{ if $subActive }}aria-current="page"{{ end }}>
+            <a href="{{ .URL }}"{{ if eq .Params.newTab true }} target="_blank"{{ end }}{{ if $subActive }} aria-current="page"{{ end }}>
+                {{ $icon := default .Pre .Params.Icon }}
+                {{ with $icon }}{{ partial "helper/icon" . }}{{ end }}
+                <span>{{- .Name -}}</span>
+            </a>
+        </li>
+        {{ end }}
+        {{ else }}
+        <li {{ if $active }}class="current"{{ end }}>
+            <a href="{{ .URL }}"{{ if eq .Params.newTab true }} target="_blank"{{ end }}{{ if $active }} aria-current="page"{{ end }}>
+                {{ $icon := default .Pre .Params.Icon }}
+                {{ with $icon }}{{ partial "helper/icon" . }}{{ end }}
+                <span>{{- .Name -}}</span>
+            </a>
+        </li>
+        {{ end }}
+        {{ end }}
 
         <li class="menu-bottom-section">
             <ol class="menu">
@@ -121,44 +105,45 @@
 </aside>
 
 <style>
-.ns-nav{list-style:none;padding:0;margin:0}
-.ns-root{font-size:14px;line-height:1.6}
-.ns-viewport{display:grid;overflow:hidden;border-radius:8px}
-.ns-page{grid-area:1/1;min-width:0;transform:translateX(102%);transition:transform .36s cubic-bezier(.4,0,.2,1);pointer-events:none}
-.ns-page.is-current,.ns-page[data-page="0"]{transform:translateX(0);pointer-events:auto}
-.ns-root[data-level="2"] .ns-page[data-page="0"]{transform:translateX(-102%);pointer-events:none}
-.ns-item{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 12px;margin:0 0 4px;border:0;border-radius:8px;background:transparent;color:var(--card-text-color-main);font:inherit;font-size:14px;text-align:left;text-decoration:none;transition:background .15s,color .15s}
-.ns-item:hover{background:var(--section-separation)}
-.ns-item.current{background:color-mix(in srgb,var(--accent-color) 16%,transparent);color:var(--accent-color)}
-.ns-item svg{width:1.2em;height:1.2em;flex:none}
-.ns-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ns-chev{margin-left:auto;font-size:16px;color:var(--card-text-color-secondary)}
-.ns-back{display:flex;align-items:center;gap:6px;padding:2px 12px 8px;border:0;background:transparent;color:var(--accent-color);font:inherit;font-size:12px;cursor:pointer}
-.ns-title{font-size:15px;font-weight:600;padding:0 12px 10px;color:var(--card-text-color-main)}
-.ns-divider{height:1px;background:var(--section-separation);margin:0 12px 12px}
-.ns-child{padding-left:20px}
-@media(prefers-reduced-motion:reduce){.ns-page{transition:none}}
+#main-menu .ns-toggle{position:relative;white-space:nowrap;padding-right:1.6em}
+#main-menu .ns-chev{position:absolute;right:.8em;top:50%;transform:translateY(-50%);opacity:.5;transition:transform .25s}
+#main-menu .ns-toggle[aria-expanded="true"] .ns-chev{transform:translateY(-50%) rotate(90deg)}
+#main-menu .ns-sub{display:none}
+@media(prefers-reduced-motion:reduce){#main-menu .ns-chev{transition:none}}
 </style>
 
 <script>
 (function(){
-  var root = document.getElementById('ns-root');
-  if(!root || root.dataset.bound) return;
-  root.dataset.bound = '1';
-  var pages = root.querySelectorAll('.ns-page');
-  function go(n){
-    Array.prototype.forEach.call(pages, function(p){
-      var active = p.getAttribute('data-page') === String(n);
-      p.classList.toggle('is-current', active);
-      if(active){ p.removeAttribute('inert'); } else { p.setAttribute('inert',''); }
-    });
-    root.setAttribute('data-level', n === 0 ? '1' : '2');
+  var root=document.getElementById('main-menu');
+  if(!root||root.dataset.nsBound)return;
+  root.dataset.nsBound='1';
+  function openSub(li){
+    li.style.display='block';
+    var h=li.scrollHeight;
+    li.style.overflow='hidden';
+    var a=li.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)'});
+    a.onfinish=function(){li.style.overflow='';li.style.height='';li.style.opacity=''};
   }
-  root.addEventListener('click', function(e){
-    var open = e.target.closest ? e.target.closest('[data-open]') : null;
-    var back = e.target.closest ? e.target.closest('[data-back]') : null;
-    if(open){ e.preventDefault(); go(Number(open.getAttribute('data-open'))); return; }
-    if(back){ e.preventDefault(); go(0); }
+  function closeSub(li){
+    var h=li.scrollHeight;
+    li.style.overflow='hidden';
+    var a=li.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)'});
+    a.onfinish=function(){li.style.display='none';li.style.overflow='';li.style.height='';li.style.opacity=''};
+  }
+  root.addEventListener('click',function(e){
+    var t=e.target.closest?e.target.closest('.ns-toggle'):null;
+    if(!t)return;
+    e.preventDefault();
+    var key=t.getAttribute('data-open');
+    var expanding=t.getAttribute('aria-expanded')!=='true';
+    t.setAttribute('aria-expanded',expanding?'true':'false');
+    Array.prototype.forEach.call(root.querySelectorAll('.ns-sub[data-parent="'+key+'"]'),function(li){
+      if(expanding)openSub(li);else closeSub(li);
+    });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.ns-sub[aria-current]'),function(li){
+    var t=root.querySelector('.ns-toggle[data-open="'+li.getAttribute('data-parent')+'"]');
+    if(t){t.setAttribute('aria-expanded','true');li.style.display='block'}
   });
 })();
 </script>

@@ -35,12 +35,6 @@ image: https://image.tinkerlog.dpdns.org/2026/12/2026-12-11-1316-cover.jpg
 
 友链页那边不用写 `url`，在它自己的 front matter 里加 `parent: more` 就够了。
 
-## 图标又双不显示
-
-`graph`、`dots` 这俩名字是我随手编的，Stack 不认。它不是按名字猜图标，而是拿这个名字去 `data/icons.yaml` 里查，查到才输出 SVG，查不到就静默不显示——页面不报错，就是光秃秃没图标，很容易以为自己哪里写错了。
-
-修法是把主题自带的 `themes/hugo-theme-stack/data/icons.yaml` **整个复制**到项目根目录的 `data/icons.yaml`，再在末尾追加。这里有个坑：不能图省事新建一个空文件只写两条，那样会把 home、search 这些自带图标全覆盖掉，侧边栏其他图标会一起消失。我那两个 SVG 是 Tabler 的图标站上找的，`dots` 就是三个点，`graph` 是折线图，都是 `stroke="currentColor"`，这样深色模式下不会看不清。
-
 ## 放错地方的白忙活
 
 改了菜单配置，本地构建，菜单没反应。查了半天，发现是文件放错了位置。

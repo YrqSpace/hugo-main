@@ -21,6 +21,12 @@
         <span>运行 {{ $runDays }} 天</span>
     </section>
 
+    <section class="bc-badge-wrap">
+        <a href="https://www.blogsclub.org/rank.html" target="_blank" rel="noopener">
+            <img id="bc-badge" src="https://www.blogsclub.org/badge/tinky.eu.cc" style="height:60px!important" loading="lazy" alt="博阅榜">
+        </a>
+    </section>
+
     <section class="copyright">
         &copy; 
         {{ if and (.Site.Params.footer.since) (ne .Site.Params.footer.since (int (now.Format "2006"))) }}
@@ -54,4 +60,33 @@
         margin: 0 6px;
         opacity: .6;
     }
+    .site-footer .bc-badge-wrap {
+        text-align: center;
+        margin-bottom: 12px;
+    }
+    .site-footer .bc-badge-wrap img {
+        height: 60px !important;
+    }
 </style>
+
+<script>
+(function () {
+  var DOMAIN = 'tinky.eu.cc';
+  var img = document.getElementById('bc-badge');
+  if (!img) return;
+  function apply() {
+    var root = document.documentElement;
+    var scheme = root.getAttribute('data-scheme');
+    var dark = scheme === 'dark' || (!scheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    img.src = 'https://www.blogsclub.org/badge/' + DOMAIN + (dark ? '/theme/dark' : '');
+  }
+  apply();
+  window.addEventListener('onColorSchemeChange', apply);
+  if (window.MutationObserver) {
+    new MutationObserver(apply).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-scheme']
+    });
+  }
+})();
+</script>

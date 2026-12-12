@@ -895,8 +895,8 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
 
 <script>
 (function () {
-  var LOGIN_URL  = 'https://say.tinky.eu.cc/ui/login';
-  var IFRAME_URL = 'https://say.tinky.eu.cc/ui/whoami';
+  var LOGIN_URL  = 'https://tinkerlog.dpdns.org/ui/login';
+  var IFRAME_URL = 'https://tinkerlog.dpdns.org/ui/whoami';
   var FIXED_AVATAR = 'https://github.com/YrqSpace.png';
 
   var box   = document.getElementById('tink-waline-box');
@@ -1002,7 +1002,7 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   }
 
   window.addEventListener('message', function (e) {
-    if (e.origin !== 'https://say.tinky.eu.cc') return;
+    if (e.origin !== 'https://tinkerlog.dpdns.org') return;
     if (e.data && e.data.source === 'tink-waline-whoami') { render(e.data.user); return; }
     if (e.data && e.data.type === 'tink-waline-login-done' && e.data.token) {
       var wu = {};
@@ -1017,7 +1017,7 @@ window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelP
   box.addEventListener('click', function (e) {
     if (e.target === quit) return;
     if (box.dataset.state === 'in') {
-      window.open('https://say.tinky.eu.cc/ui/profile', '_blank', 'noopener');
+      window.open('https://tinkerlog.dpdns.org/ui/profile', '_blank', 'noopener');
       return;
     }
     loginWin = window.open(LOGIN_URL, 'tink-waline-login', 'width=520,height=640');

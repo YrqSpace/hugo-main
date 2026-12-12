@@ -27,9 +27,14 @@ def main():
         "User-Agent": UA,
         "Accept": "application/json,text/plain,*/*",
     })
-    with urllib.request.urlopen(req, timeout=20) as r:
-        data = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.load(r)
+    except Exception as e:
+        print("fetch failed, skip:", e)
+        return
 
+    # GitHub Actions 跑在 UTC，加 8 小时才是北京时间
     today = (datetime.datetime.now(datetime.timezone.utc)
              + datetime.timedelta(hours=8)).strftime("%Y-%m-%d")
 
@@ -49,13 +54,7 @@ def main():
         state = MAP.get(c.get("status"), "bad")
         slot = hist.setdefault(name, {})
         old = slot.get(today, "ok")
-        # 兼容旧版的布尔值
-        if old is True:
-            old = "ok"
-        if old is False:
-            old = "bad"
-        # 同一天多次采样，留最严重的那个
-        if RANK[state] >= RANK.get(old, 0):
+        if RANK[state] >= RANK.get(old, 0):  # 同一天留最严重的
             slot[today] = state
 
     with open(HISTORY, "w", encoding="utf-8") as f:

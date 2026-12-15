@@ -3,7 +3,7 @@ title: Waline 评论系统折腾记：自托管、字体和 PJAX 的三重坑
 date: 2026-10-30
 slug: Waline评论系统折腾记
 image: https://image.tinkerlog.dpdns.org/2026/10/2026-10-30-waline-cover.jpg
-description: 把评论从 Giscus 换成 Waline，服务端跑在 Vercel 上。真正花时间的不是部署，而是自托管客户端、10px 的评论字号，以及 PJAX 换页后评论框集体失联。
+description: 把评论从 Giscus 换成 Waline，服务端跑在 Vercel 上。自托管客户端、10px 的评论字号，还有 PJAX 换页后评论框集体失联，这才是耗时间的地方。
 tags:
     - Waline
     - 评论系统
@@ -20,7 +20,7 @@ tags:
 
 Waline 的路子不一样：评论存在自己的数据库里，访客只需要填个昵称，想匿名也行。代价是得有个后端，这对纯静态博客来说是笔额外开销，所以第一轮选型时我把它排掉了。
 
-后来还是绕回来了。原因很朴素——**评论区如果没人愿意留言，那它再"优雅"也没意义**。
+后来还是绕回来了。原因很简单——**评论区如果没人愿意留言，那它再"优雅"也没意义**。
 
 | 对比项 | Giscus | Waline |
 | --- | --- | --- |

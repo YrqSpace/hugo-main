@@ -13,7 +13,7 @@ image: https://image.tinkerlog.dpdns.org/2026/11/2026-11-02-cover.jpg
 
 `yrqspace.github.io` 这个地址我用了两年。能用，但不好看，而且每次跟人说起自己有个博客，都得先解释一遍这不是 GitHub 主页。
 
-于是就有了这趟折腾：一口气换了四个域名，前三个全废了，最后才落地。整个过程里最值的不是那个结果，而是搞清楚了一件平时很多人模糊的事——**域名能不能用，跟它能不能解析，根本是两码事。**
+于是就有了这趟折腾：一口气换了四个域名，前三个全废了，最后才落地。这趟折腾最值的是搞清了一件事：**域名能不能用，跟它能不能解析，根本是两码事。**
 
 ## 起因：为什么非要换
 
@@ -122,9 +122,9 @@ curl -s https://publicsuffix.org/list/public_suffix_list.dat | grep -i "dpdns.or
 
 第四个是 DigitalPlat 提供的 `.dpdns.org` 后缀。挑它的理由，按顺序是这三条：
 
-1. **在 PSL 里。** 先查表，查到了才往下走。这一条是硬门槛，不满足后面全是白费。
-2. **Cloudflare 能加。** 成功添加站点，NS 委派到 `daisy.ns.cloudflare.com` 和 `fred.ns.cloudflare.com`，SSL/TLS 模式设 Full。
-3. **只要求 GitHub 账号授权。** 不要证件，不要人脸。
+1. 在 PSL 里。先查表，查到了才往下走。这一条是硬门槛，不满足后面全是白费。
+2. Cloudflare 能加。成功添加站点，NS 委派到 `daisy.ns.cloudflare.com` 和 `fred.ns.cloudflare.com`，SSL/TLS 模式设 Full。
+3. 只要求 GitHub 账号授权。不要证件，不要人脸。
 
 然后测连通性：
 

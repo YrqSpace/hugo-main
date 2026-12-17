@@ -238,7 +238,7 @@ menu:
         
         - identifier: rss
           name: Rss
-          url: https://tinky.eu.cc/index.xml
+          url: https://tink.kz.ci/index.xml
           params:
               icon: rss
 

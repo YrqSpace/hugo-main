@@ -9,7 +9,7 @@ tags:
 image: https://image.tinkerlog.dpdns.org/2026/11/2026-11-19-1742-cover.jpg
 ---
 
-> **我当前不再使用GLM,现使用[Agnes](https://tinky.eu.cc/p/%E7%99%BD%E5%AB%96-agnes-%E5%85%8D%E8%B4%B9%E6%A8%A1%E5%9E%8B%E4%B8%8D%E5%AE%9E%E5%90%8D%E4%B8%8D%E7%BB%91%E5%8D%A1%E6%96%87%E6%9C%AC%E5%9B%BE%E7%89%87%E5%85%A8%E9%83%BD%E8%A6%81/)**
+> **我当前不再使用GLM,现使用[Agnes](https://tink.kz.ci/p/%E7%99%BD%E5%AB%96-agnes-%E5%85%8D%E8%B4%B9%E6%A8%A1%E5%9E%8B%E4%B8%8D%E5%AE%9E%E5%90%8D%E4%B8%8D%E7%BB%91%E5%8D%A1%E6%96%87%E6%9C%AC%E5%9B%BE%E7%89%87%E5%85%A8%E9%83%BD%E8%A6%81/)**
 
 跟智谱的并发 1 死磕了十个小时，记录一下。
 

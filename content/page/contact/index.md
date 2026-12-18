@@ -30,7 +30,7 @@ comments: false
 (function () {
   // ★ 部署 Worker 后，把地址填到这里，例如：
   //   https://tink-mail.你的子域.workers.dev
-  var WORKER_URL = "";
+  var WORKER_URL = "https://email.tink.kz.ci";
 
   var form = document.getElementById("cf-form");
   if (!form) return;

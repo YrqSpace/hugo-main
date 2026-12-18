@@ -242,6 +242,13 @@ menu:
           params:
               icon: rss
 
+        - identifier: contact
+          name: 邮件反馈
+          url: /联系我/
+          params:
+              newTab: false
+              icon: send
+
 related:
     includeNewer: true
     threshold: 60

@@ -208,7 +208,7 @@ function place(m, x, y) {
 菜单里有个"随机看一篇"，数据由模板注入：
 
 ```go-html-template
-window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}{{ $p.RelPermalink | jsonify }}{{ end }}];
+window.__POSTS__ = [{{ range $i, $p := $posts }}{{ if $i }},{{ end }}"{{ $p.RelPermalink | jsonify }}",{{ end }}];
 ```
 
 看着没问题，实际跳转全是 404。看地址栏才发现，跳到了 `/p/站点名/` 加上 `"/p/另一篇/"`——**多了一层引号，浏览器把 `"` 编码成 `%22` 拼进了路径**。

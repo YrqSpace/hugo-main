@@ -43,8 +43,8 @@ Stack 主题自带友链支持，只要在页面的 front matter 里写 `links:`
 | 项目 | 内容 |
 | --- | --- |
 | 站点名称 | 爱玩win11的me |
-| 站点域名 | https://yrqspace.github.io |
-| 头像 | https://yrqspace.github.io/img/avatar.png |
+| 站点域名 | https://tink.kz.ci |
+| 头像 | https://avatars.githubusercontent.com/u/260002524 |
 | 站点简介 | 欢迎来到我的博客 |
 
 每行右边一个「复制」按钮，最下面还有一个「一键复制本站信息 YAML」，点一下就把四行信息按 YAML 格式一次性拿到剪贴板——访客直接粘进自己的 front matter 就能用。

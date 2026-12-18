@@ -50,7 +50,7 @@ comments: false
   <div class="fl-hd"><i></i><h3>本站信息</h3><span>Copy &amp; paste</span></div>
   <div class="fl-info" id="fl-info">
     <div class="fl-row"><span class="k">站点名称</span><span class="v">tinkerlog</span><button class="fl-cp" type="button">复制</button></div>
-    <div class="fl-row"><span class="k">站点域名</span><span class="v">https://yrqspace.github.io</span><button class="fl-cp" type="button">复制</button></div>
+    <div class="fl-row"><span class="k">站点域名</span><span class="v">https://tink.kz.ci</span><button class="fl-cp" type="button">复制</button></div>
     <div class="fl-row"><span class="k">头像</span><span class="v">https://avatars.githubusercontent.com/u/260002524</span><button class="fl-cp" type="button">复制</button></div>
     <div class="fl-row"><span class="k">站点简介</span><span class="v">一个人的自留地</span><button class="fl-cp" type="button">复制</button></div>
   </div>
@@ -96,7 +96,7 @@ comments: false
     });
     var NL=String.fromCharCode(10);
     var md=['- name: '+m['站点名称'],'  url: '+m['站点域名'],'  avatar: '+m['头像'],'  desc: '+m['站点简介']].join(NL);
-    clip(md).then(function(){flash(all,'✔ 已复制，粘贴到您的的 友链 配置里')});
+    clip(md).then(function(){flash(all,'✔ 已复制，粘贴到您的友链配置里')});
   });
 })();
 </script>
